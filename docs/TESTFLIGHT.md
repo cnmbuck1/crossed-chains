@@ -9,6 +9,7 @@ The setup copies Gravitor's (cnmbuck1/gravity-shift, docs/TESTFLIGHT.md).
 | Home-screen name | Crossed Chains |
 | Version / build | 1.0. CI uploads use build 100 + the run number |
 | Devices | iPhone only, portrait, iOS 15+ |
+| SDK | Built with Xcode 27 and the iOS 27 SDK on GitHub's `xcode-27` Apple Silicon image (Apple requires the iOS 27 SDK for uploads from April 2027). The workflow stops if the Mac has anything older |
 | App icon / launch screen | Drawn from `src/brand/art.ts` (the Orb with crossing arrows; the CR(O)SSED CHAINS wordmark). `npm run ios:assets` redraws them |
 | Export compliance | `ITSAppUsesNonExemptEncryption = NO` |
 | Tester build | `TESTER_UNLOCK_ALL = true` in `src/main.ts` (every level open). Turn it off before an App Store release |
@@ -26,6 +27,6 @@ GitHub → Actions → **Upload to TestFlight** → Run workflow (branch `main`)
 
 The repository is public, so the macOS runner minutes are free.
 
-Or on a Mac with Xcode 26+: `npm install`, `npm run ios:sync`, `npm run ios:open`, pick your Team under Signing & Capabilities, then Product → Archive → Distribute App → App Store Connect.
+Or on a Mac with Xcode 27+: `npm install`, `npm run ios:sync`, `npm run ios:open`, pick your Team under Signing & Capabilities, then Product → Archive → Distribute App → App Store Connect.
 
 If an upload fails, see "Troubleshooting the GitHub upload" in Gravitor's docs/TESTFLIGHT.md; the same fixes apply.
