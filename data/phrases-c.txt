@@ -1,0 +1,106 @@
+# Third batch: more everyday compounds, weighted to words that chain well.
+any: body thing where one way how time
+arrow: head root _head
+ash: tray _tree _cloud _blonde
+ball: _pit _bag
+bank: _rate _statement
+bar: _code _snack _stool _code
+bean: _soup _pole
+bird: _table _seed _nest _box
+board: _game _shorts
+bread: _bin _roll _board
+bed: _bug _sheet _frame _head
+blue: _print _bottle _grass
+book: _bag _token _shop _store _lover _worm
+bottle: neck _neck _cap _opener _bank _green _top _brush
+bow: _window _wave
+bull: _ring _horn _market
+butter: _milk _bean
+cab: _driver _rank _stand
+candy: _cane _floss _bar _store _apple _corn _shop
+card: _shop _stock _reader
+cart: wheel _wheel _horse _track _load
+chair: man lift _lift _back _leg
+cheese: _board _cake _knife _sauce _straw _wire _ball
+chocolate: _bar _cake _chip _milk _box _egg _fountain _mousse _sauce _cookie
+coat: _pocket _sleeve _button _collar
+cookie: _jar _cutter _dough _sheet _monster _tin _crumb
+copper: _wire _pot _kettle _coin _mine _plate
+cotton: _wool _field _mill _bud _shirt
+cow: _bell _girl _hand _shed _pat _parsley
+crab: _pot _claw _shell _stick
+cream: _cheese _cake _puff _soda _tea _bun _pie _horn
+dog: _house _food _tag _bone _leg
+doll: _hospital _maker
+duck: _pond _down _feather _hunt
+ear: _plug _ring _muff _phone _drum _trumpet
+egg: _cup _box _carton _yolk _white _shell _plant
+farm: _house _yard _hand _land _gate
+feather: _pillow
+fire: _side _work _wood _fly _place
+fish: _cake _bowl _hook _net _tank _eye _shop
+flower: _pot _bed _box _garden _petal _stall _arrangement
+fork: lift _lift _lightning
+gate: _post _house _crasher
+glove: _maker
+grass: _seed _cutting _green _court _fire
+hand: _ball _bag _book _rail _cart _drill _cream _shake _stand
+head: _band _board _light _line _rest _scarf _phone _wind
+hen: _coop _pen
+horse: _box _hair _shoe _whip _fly _race
+house: _key _guest _work _boat _plant _wife _hold
+iron: _gate _bar _man _railing _ore _rod
+jam: _jar _tart _roll _pot _session
+key: _hole _board _ring _note _card _pad _stone
+kitchen: _roll _scale _door _floor _drawer _sponge
+knife: _edge _point _block _blade _drawer
+lamp: _post _shade _light _stand
+letter: _box _head _drop _opener
+light: _bulb _house _year _ship _switch _show _beam _box
+lip: _stick _balm _gloss
+milk: _shake _man _maid _bottle _jug _tooth _float _chocolate _round _carton
+nut: _cracker _shell _case _roast _tree _butter _loaf
+oven: _glove _mitt _door _tray _rack _dish _clock
+pad: lock
+paint: _box _brush _pot _tin _roller _stripper _job _ball _gun _shop
+pan: _cake _handle _lid
+paper: _weight _clip _work _back _boy _towel _bag
+pea: _nut _pod _shoot _soup _cock _green _coat
+pen: _knife _pal _name _friend _holder _lid _point
+pie: _crust _dish _tin
+pin: _cushion _ball _wheel _point _stripe _hole _head
+plate: _rack _glass
+pocket: _book _knife _watch _money _change _square
+pot: _hole _luck _belly _roast _plant _lid _holder
+rice: _cake _paper _pudding _bowl _field _cooker _wine
+rose: _bush _garden _water _petal _bud _bowl _hip _wood
+salad: _bowl _bar _dressing _days _spinner _fork _leaf _cream
+salt: _water _shaker _cellar _marsh _mine _pan _lake _flat
+sand: _paper _box _castle _bag _bank _bar _dune _pit _stone _storm _trap _fly
+saw: _dust _mill _horse _tooth
+sea: _shell _food _side _weed _horse _bed _port _shore _gull _wall _water _front _salt
+shoe: _lace _box _horn _shop _polish _tree _rack
+silver: _ware _smith _fish _screen _spoon _lining _plate
+sock: _drawer
+soup: _spoon _bowl _kitchen _can _pot _plate _ladle
+spoon: _rest _feed
+stamp: _duty
+star: _fish _light _dust _ship _board _gazer
+stove: top pipe _pot
+sugar: _cane _cube _bowl _bag _beet _loaf _lump _plum _rush _water
+table: _cloth _spoon _top _ware _land _salt _mat _leg _lamp _tennis
+tea: _cup _pot _spoon _bag _time _room _kettle _towel _cake _leaf _tray _party _shop _cosy _chest _dance _rose
+tie: _pin _break _clip _rack _dye
+toe: _nail _cap _hold _shoe _ring _tag
+tool: _box _kit _bar _shed _belt _chest
+top: _soil _coat _hat _knot _side _spin _shelf _floor _dog _deck
+towel: _rail _rack _ring _hook
+toy: _box _shop _boat _town _train _story
+tree: _house _top _line _trunk _frog _fern _stump _surgeon
+wall: _paper _flower _chart _clock _socket _light _mirror _map _street _unit
+wash: _room _cloth _board _basin _bag _day _tub _house _stand
+water: _bed _fall _melon _way _proof _color _front _line _mark _mill _shed _side _slide _park _ski _fowl _wheel
+wheel: _chair _barrow _base _house _spin _hub _arch _rim _nut
+window: _sill _pane _box _seat _shop _frame _ledge _cleaner _blind
+wood: _work _land _pecker _pile _wind _cutter _shed _chuck _craft _stock _chip _stove _block _fire _grain
+yard: _stick _arm _sale _work _bird _man

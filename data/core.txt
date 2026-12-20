@@ -1,0 +1,272 @@
+# Phrases the 20 handmade levels were built on (old one-per-line format).
+SUN+LIGHT sunlight
+SUN+FLOWER sunflower
+SUN+DIAL sundial
+SUN+BED sunbed
+LIGHT+BULB light bulb
+FLOWER+BULB flower bulb
+FLOWER+POT flowerpot
+FLOWER+BED flowerbed
+FLASH+LIGHT flashlight
+LIGHT+HOUSE lighthouse
+LIGHT+SHOW light show
+LIGHT+WEIGHT lightweight
+FOOT+BALL football
+FOOT+WORK footwork
+FOOT+LIGHT footlight
+FOOT+NOTE footnote
+FOOT+REST footrest
+BALL+ROOM ballroom
+BALL+PARK ballpark
+BALL+GAME ballgame
+WORK+ROOM workroom
+WORK+SHOP workshop
+WORK+OUT workout
+WORK+MATE workmate
+BASE+BALL baseball
+RAIN+DROP raindrop
+RAIN+COAT raincoat
+RAIN+SHADOW rain shadow
+DROP+SHADOW drop shadow
+COAT+RACK coat rack
+SHADOW+BOX shadow box
+DROP+BOX drop box
+BOOK+CLUB book club
+BOOK+CASE bookcase
+BOOK+LIGHT book light
+BOOK+SHELF bookshelf
+BOOK+MARK bookmark
+BOOK+COVER book cover
+CLUB+HOUSE clubhouse
+CLUB+ROOM clubroom
+CASE+STUDY case study
+CASE+BOOK casebook
+STUDY+ROOM study room
+HOUSE+LIGHT house light
+HOUSE+PLANT houseplant
+HOUSE+PARTY house party
+HOUSE+BOAT houseboat
+GREEN+LIGHT green light
+GREEN+HOUSE greenhouse
+GREEN+ROOM green room
+HOT+DOG hot dog
+HOT+PEPPER hot pepper
+HOT+LINE hotline
+HOT+HOUSE hothouse
+DOG+HOUSE doghouse
+DOG+FOOD dog food
+PEPPER+PLANT pepper plant
+BLOCK+HOUSE blockhouse
+BLOCK+PARTY block party
+PLANT+FOOD plant food
+CHILI+DOG chili dog
+CHILI+PEPPER chili pepper
+CHILI+PLANT chili plant
+POWER+PLANT power plant
+POWER+LINE power line
+POWER+HOUSE powerhouse
+CAMP+FIRE campfire
+CAMP+SITE campsite
+FIRE+PLACE fireplace
+FIRE+WORKS fireworks
+FIRE+BALL fireball
+FIRE+PROOF fireproof
+FIRE+WATER firewater
+WILD+FIRE wildfire
+WILD+LIFE wildlife
+WILD+FLOWER wildflower
+NOTE+BOOK notebook
+NOTE+PAD notepad
+TEXT+BOOK textbook
+TEXT+MESSAGE text message
+SNOW+BALL snowball
+SNOW+FLAKE snowflake
+ROOM+MATE roommate
+SHIP+MATE shipmate
+SEA+HORSE seahorse
+SEA+FOOD seafood
+SEA+WATER seawater
+SEA+SIDE seaside
+SEA+BED seabed
+SEA+WAY seaway
+HORSE+SHOE horseshoe
+HORSE+POWER horsepower
+HORSE+BACK horseback
+RACE+HORSE racehorse
+RACE+CAR race car
+POT+LUCK potluck
+POT+HOLE pothole
+WATER+BED waterbed
+WATER+FALL waterfall
+WATER+MELON watermelon
+WATER+WAY waterway
+WATER+PROOF waterproof
+WATER+SIDE waterside
+BED+TIME bedtime
+BED+ROOM bedroom
+BED+SIDE bedside
+CLASS+ROOM classroom
+CLASS+WORK classwork
+CLASS+MATE classmate
+PLAY+ROOM playroom
+PLAY+MATE playmate
+PLAY+TIME playtime
+HOME+WORK homework
+HOME+TOWN hometown
+SHOP+LIFT shoplift
+SHOP+TALK shop talk
+TALK+SHOP talk shop
+LIFT+OFF liftoff
+HEAD+REST headrest
+HEAD+LIGHT headlight
+HEAD+LINE headline
+HEAD+ROOM headroom
+REST+ROOM restroom
+SAIL+BOAT sailboat
+SAIL+FISH sailfish
+LIFE+BOAT lifeboat
+LIFE+GUARD lifeguard
+LIFE+TIME lifetime
+BOAT+HOUSE boathouse
+BOAT+YARD boatyard
+YARD+STICK yardstick
+FISH+STICK fish stick
+GUARD+HOUSE guardhouse
+POST+CARD postcard
+POST+OFFICE post office
+POST+BOX postbox
+ICE+SKATE ice skate
+ICE+BOX icebox
+ICE+CUBE ice cube
+CARD+BOARD cardboard
+CARD+GAME card game
+SKATE+BOARD skateboard
+BOARD+GAME board game
+BOARD+WALK boardwalk
+BOX+OFFICE box office
+UNDER+COVER undercover
+UNDER+WEAR underwear
+UNDER+LINE underline
+COVER+STORY cover story
+STORY+BOOK storybook
+STORY+LINE storyline
+STORY+TIME storytime
+TIME+LINE timeline
+BACK+HAND backhand
+BACK+FIRE backfire
+BACK+WATER backwater
+BACK+LIGHT backlight
+BACK+SLIDE backslide
+BACK+DOOR back door
+BACK+SIDE backside
+HAND+BALL handball
+JET+BLACK jet black
+JET+SKI jet ski
+BLACK+BOARD blackboard
+BLACK+LIST blacklist
+BLACK+OUT blackout
+WALK+OUT walkout
+OUT+LAW outlaw
+OUT+BOARD outboard
+CAT+WALK catwalk
+CAT+FISH catfish
+GAME+PLAN game plan
+GAME+FISH game fish
+ROCK+STAR rock star
+ROCK+SHOW rock show
+STAR+FISH starfish
+STAR+LIGHT starlight
+GOLD+FISH goldfish
+GOLD+STAR gold star
+SLIDE+SHOW slideshow
+SHOW+BOAT showboat
+SHOW+HOUSE show house
+LAND+SLIDE landslide
+BUBBLE+BATH bubble bath
+BUBBLE+GUM bubble gum
+BATH+ROBE bathrobe
+BATH+WATER bathwater
+DOOR+WAY doorway
+WAY+SIDE wayside
+# Spelling fixes: these come first, so they win over the closed forms in the bigger lists.
+NIGHT+OWL night owl
+SPOT+CHECK spot check
+TOWN+HALL town hall
+POOL+TABLE pool table
+WALL+CHART wall chart
+DANCE+FLOOR dance floor
+LUNCH+BREAK lunch break
+CALL+BOX call box
+YEAR+END year-end
+BONE+DRY bone-dry
+DARK+HORSE dark horse
+FIELD+GOAL field goal
+FIELD+MOUSE field mouse
+FIELD+TRIP field trip
+HEN+PARTY hen party
+PACK+ICE pack ice
+POCKET+MONEY pocket money
+POCKET+WATCH pocket watch
+RAT+RACE rat race
+ROOF+GARDEN roof garden
+RUBBER+STAMP rubber stamp
+ROLL+CALL roll call
+SILK+ROAD silk road
+SNAKE+OIL snake oil
+SPONGE+CAKE sponge cake
+SQUARE+DANCE square dance
+PLATE+GLASS plate glass
+PLATE+RACK plate rack
+TOWN+SQUARE town square
+TRADE+WIND trade wind
+TOP+HAT top hat
+CLOCK+TOWER clock tower
+MONEY+BELT money belt
+LIGHT+YEAR light-year
+CALL+SIGN call sign
+HORN+RIMMED horn-rimmed
+SPOT+LIGHT spotlight
+PARK+BENCH park bench
+ONION+RING onion ring
+ROOM+SERVICE room service
+ROOT+BEER root beer
+RING+FINGER ring finger
+HIGH+SCHOOL high school
+MATCH+POINT match point
+POOL+HALL pool hall
+TRUCK+STOP truck stop
+BIG+TOP big top
+COOK+TOP cooktop
+EGG+ROLL egg roll
+HOG+TIE hog-tie
+LIGHT+SHIP lightship
+PLANE+LOAD planeload
+HEAD+WIND headwind
+MONEY+MAKER moneymaker
+WELL+SPRING wellspring
+TIDE+POOL tide pool
+COUNTRY+FOLK country folk
+DUST+JACKET dust jacket
+FISH+TANK fish tank
+DOG+TAG dog tag
+DUST+BOWL dust bowl
+BEACH+BALL beach ball
+DOWN+WIND downwind
+EAR+WAX earwax
+GUARD+DOG guard dog
+ALL+STAR all-star
+BLIND+SPOT blind spot
+RUBBER+BAND rubber band
+RUSH+HOUR rush hour
+LOVE+SONG love song
+FORE+FINGER forefinger
+SNAKE+PIT snake pit
+TANK+TOP tank top
+WILD+CARD wild card
+WOOD+CUT woodcut
+BENCH+PRESS bench press
+GOLD+RUSH gold rush
+ROCK+GARDEN rock garden
+FORE+WORD foreword
+DUCK+POND duck pond
+SKATE+PARK skate park
