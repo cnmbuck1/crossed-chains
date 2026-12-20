@@ -26,7 +26,7 @@ npm run check-orb  # checks src/brand/cnmbuck-orb.ts against the brand repo chec
 - `src/logic.ts` — link and board evaluation, and the brute-force solution enumerator used by `npm run verify`.
 - `src/main.ts` — UI: tap-to-place, drag-and-drop, undo, clear, Check, Help, Hint (locks one correct word), solve sheet, local save/resume, launch screen.
 - `src/brand/cnmbuck-orb.ts` — the Cnmbuck Orb, copied unchanged from cnmbuck1/cnmbuckstudios-brand (checksum file beside it).
-- `src/brand/orb-wordmark.ts` — the brand repo's wordmark example (only its import path changed), used for WORDL(O)CK.
+- `src/brand/orb-wordmark.ts` — the brand repo's Orb wordmark example, no longer used: Wordlock keeps the Orb out of its wordmark and launch screen (the Orb belongs to another line of games).
 - `src/brand/art.ts` — launch screen and app icon drawn with the kit.
 - `art/` — exported app icon (1024, opaque) and launch image (1290×2796). Re-export with `node scripts/render-art.mjs dist/index.html art`.
 - `scripts/smoke.mjs` — plays every level in a phone-sized headless Chrome and checks the one-screen criteria (no scrolling, nothing covered, arrows, padding, one-line labels) in empty, partial, wrong and solved states. `node scripts/smoke.mjs dist/index.html /tmp/shots 375 548`

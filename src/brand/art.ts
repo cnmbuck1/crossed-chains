@@ -1,34 +1,89 @@
-// Wordlock brand art built on the Cnmbuck Orb kit (the kit files in this folder are unchanged copies).
+// Wordlock brand art. The wordmark and launch screen don't use the Cnmbuck Orb: Chris keeps the Orb for
+// a different line of games (2026-12-19). The app icon below still does until its replacement is chosen.
 import { drawOrbIcon } from './cnmbuck-orb';
-import { drawOrbWordmark } from './orb-wordmark';
 
 const WORD_FONT = (fs: number) => `800 ${fs}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
+const BEFORE = 'WORDL', AFTER = 'CK';
+/** The padlock that stands in for the second O, as a share of the font size. */
+const LOCK_W = 0.74;
 
-/** Width drawOrbWordmark will use for before + Orb + after at font size fs (mirrors its spacing). */
-function wordmarkWidth(g: CanvasRenderingContext2D, before: string, after: string, fs: number) {
-  g.save();
+function layout(g: CanvasRenderingContext2D, fs: number) {
   g.font = WORD_FONT(fs);
   const spacing = fs * 0.12;
   const measure = (s: string) => [...s].reduce((w, ch) => w + g.measureText(ch).width + spacing, 0);
-  const w = measure(before) + fs * 1.5 * 0.8 + measure(after) - spacing;
-  g.restore();
-  return w;
+  return { spacing, measure, total: measure(BEFORE) + fs * LOCK_W + spacing + measure(AFTER) - spacing };
 }
 
-/** WORDL(O)CK (the Orb as the lock's O) centred at (cx, cy), maxW wide. */
+/** A gold padlock centred on (cx, cy), sized to sit in a line of capitals at font size fs. */
+function drawLock(g: CanvasRenderingContext2D, cx: number, cy: number, fs: number) {
+  const bw = fs * LOCK_W, bh = fs * 0.56, r = fs * 0.11;
+  const top = cy - fs * 0.06; // body top; the shackle rises above it to cap height
+  const x = cx - bw / 2;
+  // Shackle
+  g.lineWidth = fs * 0.12;
+  g.lineCap = 'round';
+  g.strokeStyle = '#ffd98a';
+  g.beginPath();
+  const sr = bw * 0.3;
+  g.moveTo(cx - sr, top + fs * 0.02);
+  g.lineTo(cx - sr, top - fs * 0.17);
+  g.arc(cx, top - fs * 0.17, sr, Math.PI, 0);
+  g.lineTo(cx + sr, top + fs * 0.02);
+  g.stroke();
+  // Body
+  const grad = g.createLinearGradient(0, top, 0, top + bh);
+  grad.addColorStop(0, '#ffe39a');
+  grad.addColorStop(1, '#ffb23e');
+  g.fillStyle = grad;
+  g.beginPath();
+  g.moveTo(x + r, top);
+  g.arcTo(x + bw, top, x + bw, top + bh, r);
+  g.arcTo(x + bw, top + bh, x, top + bh, r);
+  g.arcTo(x, top + bh, x, top, r);
+  g.arcTo(x, top, x + bw, top, r);
+  g.closePath();
+  g.fill();
+  // Keyhole
+  g.fillStyle = '#3a2600';
+  g.beginPath();
+  g.arc(cx, top + bh * 0.42, fs * 0.075, 0, Math.PI * 2);
+  g.fill();
+  g.fillRect(cx - fs * 0.03, top + bh * 0.42, fs * 0.06, bh * 0.36);
+}
+
+/** WORDL🔒CK: white capitals with a soft indigo glow and a gold padlock as the second O, centred at (cx, cy), maxW wide. */
 export function drawGameWordmark(g: CanvasRenderingContext2D, cx: number, cy: number, maxW: number) {
-  const fs = (100 * maxW) / wordmarkWidth(g, 'WORDL', 'CK', 100);
-  drawOrbWordmark(g, 'WORDL', 'CK', cx, cy, fs);
+  g.save();
+  const fs = (100 * maxW) / layout(g, 100).total;
+  const { spacing, total } = layout(g, fs);
+  g.textBaseline = 'middle';
+  let x = cx - total / 2;
+  const text = (s: string) => {
+    for (const ch of s) {
+      g.shadowColor = '#7a7cff'; g.shadowBlur = fs * 0.35;
+      g.fillStyle = '#f2f3ff'; g.fillText(ch, x, cy);
+      g.shadowBlur = 0;
+      x += g.measureText(ch).width + spacing;
+    }
+  };
+  text(BEFORE);
+  g.save();
+  g.shadowColor = 'rgba(255, 200, 90, 0.7)'; g.shadowBlur = fs * 0.3;
+  drawLock(g, x + (fs * LOCK_W) / 2, cy, fs);
+  g.restore();
+  x += fs * LOCK_W + spacing;
+  text(AFTER);
+  g.restore();
 }
 
-/** Launch screen: Gravitor's dark field and glow, with the Wordlock wordmark. */
+/** Launch screen: the game's night indigo field with a soft glow and the Wordlock wordmark. */
 export function drawLaunch(g: CanvasRenderingContext2D, w: number, h: number) {
-  g.fillStyle = '#05070d';
+  g.fillStyle = '#0d0f2b';
   g.fillRect(0, 0, w, h);
   const r = Math.max(w, h) * 0.35;
   const glow = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, r);
-  glow.addColorStop(0, 'rgba(10,30,80,0.9)');
-  glow.addColorStop(1, 'rgba(5,7,13,0)');
+  glow.addColorStop(0, 'rgba(98,92,230,0.55)');
+  glow.addColorStop(1, 'rgba(13,15,43,0)');
   g.fillStyle = glow;
   g.fillRect(0, 0, w, h);
   drawGameWordmark(g, w / 2, h / 2, Math.min(w * 0.7, h * 1.6));
