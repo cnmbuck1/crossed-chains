@@ -1,0 +1,31 @@
+{
+  "name": "crossed-chains",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "dict": "node --experimental-strip-types --no-warnings scripts/build-dict.ts",
+    "generate": "node --experimental-strip-types --no-warnings scripts/generate-levels.ts",
+    "verify": "node --experimental-strip-types scripts/verify-puzzles.ts",
+    "check-orb": "cd src/brand && sha256sum -c cnmbuck-orb.ts.sha256",
+    "typecheck": "tsc --noEmit",
+    "ios:sync": "npm run build && npx cap sync ios",
+    "ios:open": "npx cap open ios",
+    "ios:assets": "npm run build && node scripts/render-ios-assets.mjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "@types/three": "^0.187.0",
+    "playwright-core": "^1.66.1",
+    "three": "^0.187.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vite-plugin-singlefile": "^2.3.4"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.7.1",
+    "@capacitor/ios": "^8.7.1"
+  }
+}

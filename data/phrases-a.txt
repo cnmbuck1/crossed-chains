@@ -1,0 +1,315 @@
+# Familiar two-word phrases and compounds, grouped by first word.
+# "LEFT: right right" → closed compounds (airplane). A leading _ means two words (air _force → "air force");
+# a leading - means hyphenated (ice -cold → "ice-cold"). Lines starting with # are comments.
+air: plane port craft line bag _force field lock mail way bus _raid ship strip borne _show tight time _guitar _bubble _pocket _pump _fryer _conditioner
+apple: _pie _sauce _tree _juice _cider _core seed
+arm: chair band rest pit hole _wrestling
+back: bone pack fire hand yard ground stage log lash drop ward side stroke slide track water light door _seat _road _pain _story _office _bench _burner _country _street rest board
+ball: room park point game _boy _gown _player _field _bearing _club
+band: wagon width stand _leader _practice saw aid
+bar: code bell tender _stool _fight _tab _chart _graph
+base: ball line ment board _camp _jump _hit
+bath: robe room tub water _towel _mat _salts _time house
+bed: room time side rock spread bug sheet roll pan post spring _bath
+bee: hive line keeper _sting _hive
+bell: boy hop _tower _pepper _jar _curve _ringer
+birth: day place mark right stone rate
+black: board bird out list mail smith jack berry top _belt _hole _market _box _tie _sheep _magic _ice _eye _cat _coffee _widow head
+blood: hound line shot stream stone bath _bank _type _test _orange _pressure _vessel
+blue: berry bird print grass bell _jeans _moon _whale _cheese _collar _ribbon _sky
+board: walk room game _meeting _member
+boat: house yard load _race _ride _trip man
+body: guard work builder _shop _language _double _bag _clock _heat
+book: case shelf mark worm keeper store end let _club _light _cover _fair _report _deal
+bow: tie string line _legged
+box: car office _set _spring _cutter _seat _kite _lunch
+brain: storm wave wash power child teaser _food _freeze
+bread: crumb basket box winner _pudding _knife _stick _maker
+break: fast down through water out _even _point _room _time
+brick: layer work yard _wall _house _oven
+brief: case _encounter
+broad: way cast band side sheet sword
+brown: _bear _bag _rice _sugar _bread _belt stone out
+bubble: _bath _gum _wrap _tea
+bull: dog frog fight horn pen ring seye _market _rider
+bus: _stop _station _driver _pass _ride _route _lane load
+butter: cup fly milk nut scotch fingers _knife _dish _churn
+cake: walk _shop _mix _pan _stand _tin
+camp: fire site ground _bed _chair _stove _counselor
+can: _opener _can
+candle: light stick wick maker
+car: pool port park wash _seat _keys _door _alarm _wash _crash _phone _boot _sick load
+card: board game holder sharp _trick _table _catalog
+case: book load work _study _file _law
+cat: walk fish nap call boat bird _food _flap _litter _burglar
+cell: phone mate _block _wall
+chain: saw mail _link _gang _letter _reaction _store _smoker
+check: book mate list point out up _mark _box _in
+cheese: cake board burger cloth steak _grater _plate
+chicken: pox feed _soup _wing _coop _nugget _salad _run _fried
+chop: stick sticks _suey _shop
+church: yard _bell _choir _mouse _service
+class: room mate work _act _clown _trip
+clock: work wise tower _face _radio _hand
+cloud: burst _nine
+club: house room _sandwich _soda _foot
+coat: _rack _hanger tail room _check
+cock: pit tail roach _pit
+coffee: _cup _shop _table _break _bean _maker _pot _mug _house _cake _bar
+cook: book out ware _top
+cool: _down _off _head
+copy: cat right writer book _paste _shop
+corn: flakes bread field starch flower _dog _cob _maze _row _syrup
+cotton: _candy _ball _swab mouth tail
+cow: boy girl bell hide herd _pat _shed
+crab: _cake _apple _grass _meat
+cross: word walk roads bow fire hair over bar _check _section _country _stitch
+cup: board cake _holder _size
+cut: back throat _off _price _out
+day: break dream light time bed job _care _trip _off _pass _shift _old
+dead: line lock bolt pan end _heat _weight _beat
+desk: top _job _lamp _clerk _chair
+dish: cloth washer pan rag _soap _rack _towel
+dog: house fight food sled bone tag walk leg _bowl _days _park _show _sitter _paddle _collar _bed _lead _treat _whistle
+door: way bell knob mat step man stop frame _handle _prize _jamb
+down: town pour fall hill load stairs side time turn grade size play _payment _side _under _wind
+dragon: fly _fruit _boat _slayer
+dream: land boat catcher _team _job _house
+drive: way _shaft _through _thru _home
+drum: stick beat roll _kit _major _solo
+duck: ling pond _soup _bill _egg _boat _walk
+dust: pan bin cloth bowl jacket _storm _mite _bunny
+ear: ring drum mark plug phone shot ache lobe _wax
+earth: quake worm work _day _science
+egg: shell plant nog head cup roll _timer _white _yolk _salad _hunt _beater
+eye: brow lash lid sight sore witness ball wear glass _drops _chart _shadow _liner _contact _patch _level
+face: book lift mask _card _value _paint _time _off
+fair: way ground _play _share _game _weather _trade
+fall: out back _line _guy _season _risk
+fan: fare _club _mail _base _belt _fiction _page _boat
+farm: house land yard hand _animal _stand _work _team
+feather: weight _bed _duster _boa
+field: work goal trip mouse _day _house
+fire: place works ball proof wood fly man arm house truck side cracker wall work storm water _alarm _drill _escape _engine _pit _station _ant _sale _starter _wall _hose
+fish: bowl tank cake bone hook net monger _stick _food _market _tank _bait _fry _pond _finger _tail
+flag: pole ship _day _bearer stone
+flash: light back card bulb point _flood _mob _drive _flood _forward _dance
+floor: board _plan _lamp _mat _show _space _tile
+flower: pot bed _bulb _shop _girl _show _child
+fly: paper wheel weight _swatter _fishing over _ball _trap
+food: _chain _court _truck _court _bank _fight _poisoning _court _coloring _processor _stall
+foot: ball print step path note hill rest light work wear stool loose _bridge _soldier _locker
+fore: arm cast head ground man _hand _sight _word _finger _court
+fox: hole glove hound trot _hunt _terrier
+free: way style lance hand fall _kick _throw _range _time _will _agent _speech _trade
+fruit: cake _bowl _fly _salad _juice _punch _tree _bat _basket _cup
+fuel: _tank _gauge _cell _pump _line
+full: back _moon _house _stop _time _speed _circle _board
+gang: way plank land _member
+garden: _party _hose _shed _gnome _tools _path _snake _center _salad _gate
+gas: light lighter _station _tank _mask _pump _leak _stove _giant _bill
+gate: way house keeper crash post _keeper
+gift: wrap _shop _card _box _bag _horse _wrap
+gold: fish smith mine rush _star _medal _leaf _coin _dust _bar field
+golf: _ball _club _course _cart _bag _swing
+good: _night _luck _will _bye _deal _cause _morning
+grand: stand father mother child son daughter parent _piano _slam _prize _total _canyon
+grape: fruit vine seed _juice _jelly _soda
+grass: hopper land roots _snake _court _skirt
+green: house room light back belt wood _bean _card _thumb _tea _onion _salad _pepper
+ground: work hog nut water breaking keeper _floor _zero _rules _beef _level _crew
+gum: ball drop drops shoe _tree _wrapper
+gun: fire shot powder point smith fight boat _dog _metal
+hair: cut brush line net band dryer spray style pin piece _dye _gel _ball _salon _clip
+hand: bag shake book made rail stand writing ball cuff ful brake out off over _cream _towel _grenade _saw _signal _puppet _held _bell
+hard: ware wood back ship board _drive _hat _work _cover _sell
+hat: box rack trick pin _stand _band
+head: line light band rest room board stone phone quarter master ache stand start set hunter way _start _office _coach _waiter _count _lamp _first
+heart: beat break burn land _attack _rate _strings _shape _throb
+high: way light land school chair _five _jump _tide _heel _note _road _rise _street _court
+hill: side top _station billy
+home: work town land made sick coming page stead body room _run _base _office _owner _plate _school _team _game _brew _cooking
+honey: moon comb bee dew suckle _pot _jar _bear
+horse: shoe power back play fly radish hair _race _show _trailer _sense _box
+hot: dog line house head spot cake bed tub plate _pepper _air _sauce _rod _seat _shot _water _chocolate _wings _potato _cross
+house: boat plant fly hold work wife keeper guest warming _party _light _cat _key _arrest _call _rules _music _wine _sitter _plant _coat
+ice: berg box cap _cube _skate _cream _pack _pick _age _rink _tea _storm _water _hockey _bucket _breaker
+ink: well blot pot jet _stain _pad _pen
+iron: man work clad _fist _curtain _age _horse _board _lung
+jack: pot knife rabbit hammer _rabbit
+jail: break bird house _cell _time
+jelly: fish bean _roll _jar _doughnut
+jet: lag ski stream _black _set _plane _engine _pack _fuel _stream
+key: board hole note stone chain ring pad card word stroke _card _chain _lime
+kid: nap _gloves _stuff _brother _sister
+kick: back stand off ball start _boxing _scooter
+king: pin fish dom size _cobra _crab _cake
+kitchen: ware _sink _table _knife _timer _garden _towel _cabinet
+knee: cap pad _jerk _high _deep _brace
+lady: bug bird finger like _bird _luck
+lamp: post shade light _oil
+land: lord mark slide scape fill line lady mine fall owner _mass _rover _line _locked
+law: suit maker yer _school _firm _enforcement _abiding
+lead: _singer _role _pipe _paint _poison _time _guitar _story
+leap: frog _year _day
+life: boat guard time line style span saver like long _jacket _raft _cycle _support _coach _story _form
+light: house bulb weight year show ning switch _beam _bulb _show _speed _rail _house _box _year _post _saber _fixture _blue _green
+line: backer man up _dance _judge _drive _break _item _cook _graph
+lip: stick balm gloss _service _reading _sync
+lock: smith jaw down out step box _pick _box _nut _key
+log: jam book _cabin _jam _fire
+long: bow hand horn shot time boat _jump _haul _shot _term _distance _weekend _lost
+love: bird seat sick song _letter _story _song _life _affair _handle _bug _triangle _seat
+mail: box man bag room _order _carrier _slot
+main: land frame stream stay sail _street _course _road _event _line _office _character _dish _gate
+man: hole kind hunt power made handle _cave
+master: mind piece _plan _key _class _chef _bedroom
+match: box book stick maker point _point _play
+meat: ball loaf _pie _grinder _market _sauce _locker
+milk: shake man maid weed _bottle _carton _tooth _chocolate _glass _jug _run
+mind: set _map _reader _game _control _blowing
+moon: light beam shine walk stone struck _shot _landing _cake
+mother: board land hood _tongue _nature _ship _goose _hen _lode _figure
+motor: bike boat cycle home cade way _oil _mouth
+mouse: trap hole _pad _click _wheel
+mouth: wash piece guard ful _organ _watering
+mud: slide flap guard pack _bath _pie _hut _room
+news: paper letter room cast flash stand reel _anchor _story _feed _desk
+night: mare fall club light gown time cap shade life stand shift owl _owl _school _shift _sky _watch _light _vision _class _out _cap
+note: book pad worthy _card
+nut: shell cracker case meg _butter _job _brown
+oil: field skin cloth _paint _rig _slick _tanker _well _lamp _change _spill _drum
+open: _house _book _mic _door _season _air _sea _water
+out: law line look side door put run cast break burst field come doors fit going grow last let lay live number post rage reach right set skirts smart spoken standing take wit work _house _box _board
+over: board coat cast time flow head night pass load all look seas sight _time
+pace: maker setter _car
+paint: brush ball box _can _job _roller _thinner _tray
+pan: cake handle _pipe _fry
+paper: back weight work clip boy _cut _route _plate _towel _trail _airplane _bag _mill _shredder _chain _doll
+party: _animal _line _favor _hat _game _trick _crasher goer
+pass: port word book over key _code _mark _rush
+pea: nut cock coat shooter _pod _soup _gravel
+peanut: _butter _gallery _shell _brittle _allergy
+pen: knife pal _name _pal _light _friend _stroke _holder _cap
+pepper: corn mint _mill _spray _shaker _plant _steak
+pig: pen tail skin sty let _iron _latin _out
+pillow: case _fight _talk _top
+pin: point wheel stripe hole ball cushion _cushion _code _number _money
+pine: apple cone _tree _needle _nut _wood
+play: ground time house mate room pen book wright thing date ful _ground _list _date _dough _off _back
+plum: _pudding _tree _job _sauce
+pocket: book knife watch money ful _change _knife _size
+police: man woman _car _station _dog _officer _state
+pond: _life _scum _weed
+pop: corn gun _star _quiz _music _song _culture _art _fly _up _tart
+post: card man office box mark code age _office _box _card _master
+pot: hole luck ash belly head _roast _pie _plant _holder _luck _shot
+power: house plant boat lifter _line _nap _cut _tool _play _point _steering _grid _outage _station _plant _ranger
+press: _box _room _release _conference _pass _secretary _kit
+prize: fight fighter _money _winner _draw
+push: cart chair over _button _pin _up _back
+rain: bow coat drop fall forest storm water _check _gauge _boot _shadow _cloud _dance
+rat: race trap _pack _poison _race
+rattle: snake trap
+red: head wood neck _carpet _tape _wine _light _pepper _flag _herring _brick _alert _eye _hot _velvet
+road: block side map work kill runner house _trip _rage _sign _map _test _show _hog
+rock: star slide fall bottom garden _band _candy _climbing _concert _music _salt _show _bottom _star
+roll: call over back _bar _out _call _neck _cage
+roof: top garden rack _rack _tile _top _garden
+room: mate service _key _service _temperature _divider _mate
+root: beer stock _beer _canal _cellar _vegetable
+rope: walker _ladder _swing _bridge _trick
+rose: bud wood water mary _bush _garden _hip _petal _water _gold
+rush: hour _hour _job _order
+safe: guard keeping house _house _word _bet _haven _deposit _zone
+sail: boat fish cloth _away
+salt: water shaker _marsh _mine _water _flat _lick _pork
+sand: box paper stone bar castle storm bag man _castle _dollar _bag _trap _dune _bar _storm
+school: house room bag yard boy girl mate work teacher _bus _board _night _trip _day _year _work _uniform
+screen: play saver writer shot _door _test _time
+sea: horse food shell side bed weed water gull way port shore sick wall front _lion _level _breeze _salt _dog _urchin _bass _turtle _star _horse _monster _glass
+seat: belt _belt _cushion _mate
+second: hand _hand _thought _guess _nature _wind _class _fiddle _rate _floor _half _place
+shoe: lace horn box string maker _box _polish _store _shop _size _rack _tree
+shop: lift keeper front talk worn _keeper _window _floor _talk
+shot: gun put _glass _clock
+show: case down room boat piece man stopper time _boat _business _house _girl _dog _tune _off _stopper _time _room
+side: walk line kick car show board burns step track ways _effect _dish _order _street _door _note
+silver: ware fish smith _spoon _screen _lining _medal _fox
+skate: board park _park _shoe _key
+ski: _lift _slope _jump _pole _resort _boot _lodge _mask _trip
+sky: line light lark rocket scraper diver dive writing _blue _high _diving
+sleep: walk over _mask _talk _apnea
+slide: show _rule _guitar _projector _show
+snow: ball flake man fall storm board drift plow mobile shoe bank cone globe _angel _day _pea _cone _globe _plow _tire _blind _job
+soap: box stone _opera _bubble _dish _suds
+sock: _puppet _drawer _hop
+soft: ball ware wood _drink _serve _spot _sell _toy _touch
+song: bird book writer _sparrow _thrush
+sound: track proof check _system _barrier _bite _wave _check
+soup: _kitchen _bowl _spoon _can _pot
+spot: light check _check _light _on
+spring: board time clean bok _break _water _roll _fever _chicken _onion
+star: fish light dust gazer struck board ship _sign _fruit _gazing _anise _player _turn
+steam: boat roller ship engine _room _iron _engine _bath _whistle _train
+step: ladder mother father son daughter child brother sister stool _class _up
+stick: shift _figure _shift _insect _man
+stock: pile room yard holder broker _market _pot _cube _exchange _car _room _yard
+stone: wall work mason fly fish _age _cold _wall _fruit _soup
+storm: _cloud _drain _door _chaser _front _window _surge _warning
+story: book line teller board time _line _time _teller
+street: car light wise _food _light _lamp _sign _smart _fight _art _party _corner _value
+sugar: cane coat _cube _bowl _cane _daddy _plum _rush _maple _pea _snap
+suit: case _jacket
+summer: time house _camp _school _house _holiday _job _break
+sun: light flower rise set shine burn screen glasses dial bed beam bathe block day dress tan lamp spot stroke roof _hat _deck _dial _god _porch _room
+sweet: heart bread corn _potato _pea _tooth _talk _spot _corn _shop _treat
+table: cloth spoon top land ware _salt _tennis _manners _cloth _leg _lamp _spoon _wine
+tail: gate bone light spin pipe coat wind _light _end _feather _fin
+tea: cup pot spoon bag time room kettle _bag _party _cup _towel _leaf _set _shop _room _tree _light
+team: work mate _player _spirit _captain
+tear: drop jerker _gas _drop _duct
+test: _tube _drive _run _case _pilot _pattern _match _score _flight _site
+text: book _message _box
+tide: water mark pool land _pool _chart
+time: line table keeper piece bomb card frame zone share out lapse _line _bomb _machine _zone _limit _travel _sheet _slot _capsule _out _off _travel
+tin: foil can _foil _can _man _hat _roof _whistle _soldier
+tip: toe top _jar _sheet _off
+toe: nail hold cap _shoe _ring _tag _loop
+tool: box kit bar shed belt _kit _box _belt _shed _bar
+tooth: brush paste pick ache _brush _paste _fairy _decay
+top: soil coat hat knot side spin _hat _floor _secret _shelf _gear _dog _ten _spot _notch
+town: house ship hall square _hall _center _crier _square _house
+toy: box shop _box _shop _soldier _story _car _store _train _poodle
+track: suit side _meet _record _star _shoes _suit
+traffic: _light _jam _cone _cop _circle _island _ticket _report _sign
+trap: door _door _shot
+tree: house top line trunk _house _line _top _frog _trunk _stump _bark _ring _surgeon _limb _hugger
+truck: load stop _driver _stop _bed _load _farm
+under: cover wear line study dog ground water world growth taker hand cut pass score stand coat tow wood arm _water _cover _dog _fire _wear
+up: stairs town hill side root grade bringing keep lift rising roar set shot start state stream swing take turn _side _town _front
+vine: yard _ripe _leaf _tomato
+wall: paper flower chart _street _clock _socket _plug _hanging _unit
+war: path fare head lord ship time zone horse _zone _paint _games _hero _horse _cry _dance _story _chest _path _room
+wash: room cloth board basin out _room _cloth _day _basin
+watch: dog tower word maker band man _band _list _party _dog _tower _tower
+water: bed fall melon way proof color front line mark mill shed side slide park ski fowl _main _tower _gun _balloon _bottle _cooler _lily _park _ski _sports _tank _pistol _polo _table _fountain _wheel _heater _bed _bug _fight _power _sign _vapor _main _shed _show _line _gate
+wave: length band _pool _function _machine _rider
+way: side point lay ward _side _station _out
+weather: man vane proof _vane _report _balloon _station _forecast _girl _eye
+wedding: _ring _cake _dress _band _day _gift _party _march _planner _vow _song _guest _bell _anniversary
+week: day end night _end _day _night
+well: being _being _done _known _off _water _spring _wisher
+wheel: chair barrow base house _chair _base _spin _alignment _well
+white: board wash water fish _house _wine _out _noise _flag _paper _lie _cap _water _sauce _sale _bread _rabbit
+wild: life fire flower cat card _card _life _fire _flower _goose _horse _rice _west _child _boar _side
+wind: mill shield fall storm surf pipe breaker chime swept _chime _farm _power _turbine _tunnel _chill _sock _shear
+window: sill pane _box _seat _shop _cleaner _frame _shade _blind _dressing _ledge _pane _sill _shopping
+winter: time green _coat _sport _break _solstice _storm _garden _wonderland _wheat
+wood: work land pecker pile wind cutter shed chuck craft stock _chip _stove _pile _shop _block _fire _grain _work _land _cut _carving _burner
+word: play smith _game _search _play _count _list _puzzle _processor _wrap _chain
+work: shop out place book force load bench room mate horse day man flow sheet _bench _book _force _load _out _station _day _week _shop _table _life _boots _ethic _horse _ethic _shift _space _surface
+yard: stick arm bird _sale _work _stick _arm _sale _bird
+year: book long end _book _round _end
+yellow: jacket tail _jacket _pages _card _fever _belly _brick _line _submarine
+zip: code line _code _line _tie _wire _lock
