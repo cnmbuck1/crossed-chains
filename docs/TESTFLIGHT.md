@@ -11,7 +11,7 @@ The setup copies Gravitor's (cnmbuck1/gravity-shift, docs/TESTFLIGHT.md).
 | Version / build | 1.0. CI uploads use build 100 + the run number |
 | Devices | iPhone only, portrait, iOS 15+ |
 | SDK | Built with Xcode 27 and the iOS 27 SDK on GitHub's `xcode-27` Apple Silicon image (Apple requires the iOS 27 SDK for uploads from April 2027). The workflow stops if the Mac has anything older |
-| App icon / launch screen | Drawn from `src/brand/art.ts` (the Orb with crossing arrows; the WORDL(O)CK wordmark). `npm run ios:assets` redraws them |
+| App icon / launch screen | Drawn from `src/brand/art.ts` (the Orb with crossing arrows; the WORDLOCK wordmark with a gold padlock as the second O; no Orb). `npm run ios:assets` redraws them |
 | Export compliance | `ITSAppUsesNonExemptEncryption = NO` |
 | Tester build | `TESTER_UNLOCK_ALL = true` in `src/main.ts` (every level open). Turn it off before an App Store release |
 
