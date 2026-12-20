@@ -526,3 +526,18 @@ body { background: var(--night-bg); background-attachment: fixed; color: var(--o
 .out-sheet .out-over:disabled { color: #b4b2ba; }
 .out-sheet p { font-size: 14px; margin: 2px 0 4px; }
 .out-sheet .sheet-head { margin-bottom: 4px; }
+
+/* Build 14: tall phones fill the screen */
+.panel { align-items: center; }
+#app.roomy .actions { flex-wrap: wrap; row-gap: 10px; padding-bottom: 12px; }
+#app.roomy .tool { height: 46px; font-size: 15.5px; }
+#app.roomy .actions .btn.primary { flex: 1 0 100%; order: 9; height: 54px; border-radius: 14px; font-size: 19px; }
+.panel { flex-direction: column; }
+.panel .board { margin: auto 0; }
+.miss-row { height: 20px; flex: none; display: flex; justify-content: center; gap: 8px; line-height: 20px; }
+.miss-row[hidden] { display: none; }
+.miss-x { font-size: 16px; font-weight: 900; color: rgba(29, 31, 69, 0.22); transition: color 0.25s, transform 0.25s; }
+.miss-x.used { color: #e0533d; transform: scale(1.12); }
+.miss-x.last { color: #e8a33a; }
+.ad-wrap .btn { width: 100%; margin-top: 10px; }
+.ad-note { margin: 6px 0 0 !important; font-size: 12.5px !important; color: #c2412b; }

@@ -7,7 +7,7 @@ import {
   type DailyBoard, type DailyRecord,
 } from './daily';
 import { earnForSolve, earnFromAd, freshWallet, requestMoreHints, type HintWallet } from './hints';
-import { initAds, watchRewardedAd } from './ads';
+import { INTERSTITIAL_EVERY, initAds, lastAdError, showInterstitial, watchRewardedAd } from './ads';
 
 // ---------- Saved state ----------
 
@@ -30,6 +30,8 @@ interface Save {
   mode?: 'level' | 'daily'; dailyId?: string;
   dailies: Record<string, DailyRecord>;
   prefs: { showTime: boolean };
+  /** "Next puzzle" taps since the last between-levels ad. */
+  sinceAd?: number;
 }
 
 const KEY = 'crossed-chains:v1';
@@ -75,8 +77,8 @@ const allSolved = () => PUZZLES.every((q) => save.solved[q.id]);
 const firstUnsolved = () => PUZZLES.findIndex((q) => !save.solved[q.id]);
 /** Prototype tester setting: every level open, for random testing. Turn off to restore the unlock order. */
 const TESTER_UNLOCK_ALL = true;
-/** Each level allows one wrong Check for free (`?freemiss=N` changes it for testing). Another miss locks the board until the player watches an ad, uses a hint, or starts over. */
-const FREE_MISSES = Math.max(0, Number(new URLSearchParams(location.search).get('freemiss') ?? 1) || 0);
+/** Each level allows two wrong Checks for free (`?freemiss=N` changes it for testing). The third miss locks the board until the player watches an ad, uses a hint, or starts over. */
+const FREE_MISSES = Math.max(0, Number(new URLSearchParams(location.search).get('freemiss') ?? 2) || 0);
 /** Wrong Checks the open board can still take before it locks (0 = the next miss locks it). Null on a Daily Chain. */
 function missesLeft(b = board()): number | null {
   if (isDaily()) return null;
@@ -127,6 +129,8 @@ let showOutSheet = false;
 let showClearConfirm = false;
 /** An ad is playing: the sheets' buttons wait for it. */
 let adBusy = false;
+/** Why the last ad didn't play, shown under the ad buttons. */
+let adNote = '';
 
 // ---------- Moves (each one is a single undo step) ----------
 
@@ -358,9 +362,9 @@ async function buyHints() {
 /** Out of Checks → watch an ad for one more Check. */
 async function continueWithAd() {
   if (adBusy) return;
-  adBusy = true; render();
+  adBusy = true; adNote = ''; render();
   const ok = await watchRewardedAd();
-  adBusy = false;
+  adBusy = false; adNote = lastAdError;
   if (ok) {
     const b = board();
     b.extra = (b.extra ?? 0) + 1;
@@ -399,9 +403,9 @@ function startOver() {
 /** Watch an ad for a free hint (Hints sheet and Out of hints). */
 async function adForHint() {
   if (adBusy) return;
-  adBusy = true; render();
+  adBusy = true; adNote = ''; render();
   const ok = await watchRewardedAd();
-  adBusy = false;
+  adBusy = false; adNote = lastAdError;
   if (ok) { earnFromAd(save.hints); persist(); hintMsg = 'You earned a hint.'; showHintShop = false; }
   render();
 }
@@ -483,7 +487,14 @@ function restartCurrent() {
   else goLevel(save.level, true);
 }
 
-function nextPuzzle() {
+/** Every INTERSTITIAL_EVERY-th "Next puzzle" plays an ad first (the count is saved, so reopening the app doesn't reset it). */
+async function nextPuzzle() {
+  save.sinceAd = (save.sinceAd ?? 0) + 1;
+  if (save.sinceAd >= INTERSTITIAL_EVERY) {
+    save.sinceAd = 0;
+    persist();
+    await showInterstitial();
+  }
   for (let k = 1; k <= PUZZLES.length; k++) {
     const i = (save.level + k) % PUZZLES.length;
     if (!save.solved[PUZZLES[i].id]) return goLevel(i);
@@ -526,7 +537,7 @@ interface Layout {
 }
 
 /** Board geometry at one font and tile size. Gaps and connectors shorten before anything else. */
-function layoutAt(p: Puzzle, fs: number, tileH: number, W: number, H: number): Layout {
+function layoutAt(p: Puzzle, fs: number, tileH: number, W: number, H: number, grow = false): Layout {
   const cols = Math.max(...p.nodes.map((n) => n.col)) + 1;
   const rows = Math.max(...p.nodes.map((n) => n.row)) + 1;
   // Same minimum padding on every tile (clue, slot, bank), plus the border, measured in the tile font.
@@ -540,6 +551,9 @@ function layoutAt(p: Puzzle, fs: number, tileH: number, W: number, H: number): L
   let gapY = 30;
   const needH = () => rows * tileH + (rows - 1) * gapY;
   while (gapY > 24 && needH() > H) gapY -= 1;
+  // On tall screens, open the rows up so the board fills its panel instead of huddling in the middle.
+  const maxGapY = Math.round(tileH * 1.5);
+  while (grow && rows > 1 && gapY < maxGapY && needH() + (rows - 1) <= H) gapY += 1;
   const colX: number[] = [];
   colW.reduce((x, w, c) => ((colX[c] = x), x + w + gapX), 0);
   const box: Layout['box'] = {};
@@ -547,6 +561,11 @@ function layoutAt(p: Puzzle, fs: number, tileH: number, W: number, H: number): L
   return { fs, tileH, slotW, w: sumW + gapX * (cols - 1), h: needH(), box };
 }
 
+/** Largest lettering and tile height; tall phones can use them, short screens step down. */
+const FS_MAX = 20;
+const TILE_H_MAX = 54;
+/** Height of the row of miss X's at the top of the board panel. */
+const MISS_ROW_H = 20;
 const BANK_GAP = 6;
 const BANK_PAD = 16;
 const PAD_X = 10;
@@ -566,8 +585,8 @@ interface Arrangement { L: Layout; perRow: number; bankH: number; fits: boolean 
 function arrange(p: Puzzle, W: number, Htot: number): Arrangement {
   const n = p.bank.length;
   let last: Arrangement | null = null;
-  for (let fs = 17; fs >= 11; fs -= 0.5) {
-    const tileH = Math.round(Math.min(46, Math.max(31, fs * 2.75)));
+  for (let fs = FS_MAX; fs >= 11; fs -= 0.5) {
+    const tileH = Math.round(Math.min(TILE_H_MAX, Math.max(31, fs * 2.75)));
     const slotW = layoutAt(p, fs, tileH, W, 9999).slotW;
     let perRow = n <= 4 ? n : Math.ceil(n / 2);
     while (perRow > 1 && perRow * slotW + (perRow - 1) * BANK_GAP > W) perRow--;
@@ -576,7 +595,7 @@ function arrange(p: Puzzle, W: number, Htot: number): Arrangement {
     const room = Htot - bankH - 2 * BOARD_PAD_Y;
     const L = layoutAt(p, fs, tileH, W, room);
     last = { L, perRow, bankH, fits: L.w <= W && L.h <= room };
-    if (last.fits) return last;
+    if (last.fits) return { ...last, L: layoutAt(p, fs, tileH, W, room, true) };
   }
   // Too tall even at 11px: the board scrolls, but it must never be wider than the screen
   // (very narrow or zoomed views), so keep shrinking until it fits across.
@@ -704,7 +723,9 @@ status.setAttribute('aria-live', 'polite');
 const main = el('div', 'main');
 const panel = el('div', 'panel');
 const boardEl = el('div', 'board');
-panel.append(boardEl);
+// Misses as a row of X's at the top of the board: grey until a miss turns one red.
+const missRow = el('div', 'miss-row');
+panel.append(missRow, boardEl);
 const bank = el('div', 'bank');
 const reviewBar = el('div', 'review-bar');
 const actions = el('div', 'actions');
@@ -801,17 +822,19 @@ function render() {
   metaEl.textContent = d
     ? `#${d.n} · ${prettyDate(d.date)}${dailyRec(d.id).result && !showPanel && !solving ? ' · Practice' : ''}`
     : `Level ${save.level + 1} · ${p.difficulty}`;
-  const left = missesLeft(b);
-  if (left != null && !showPanel && !solving) {
-    const m = el('span', 'miss-note' + (left ? '' : ' last'), isOut(b) ? ' · Out of checks' : left ? ` · ${left} free miss` : ' · Last check');
-    metaEl.append(m);
-  }
+  renderMisses(b);
   renderStatus(p, b);
 
   // The board panel and the bank tray share the space between the feedback line and the action bar.
   // The spacer below the toolbar holds the rest, so count it as room the board may use.
+  // Tall phones: Check gets its own full-width row under the tools.
+  // Set the toolbar's shape before measuring: review mode swaps the toolbar for the review bar.
+  app.classList.toggle('review', showPanel && !screen);
+  app.classList.toggle('roomy', app.clientHeight >= 640);
+  // Measure the free height with the panel collapsed, so the last board's panel height can't inflate it.
+  panel.style.height = '0px';
   const avail = main.offsetHeight + spacer.offsetHeight;
-  const Htot = avail - 2 * PANEL_PAD - 8;
+  const Htot = avail - 2 * PANEL_PAD - 8 - (missRow.hidden ? 0 : MISS_ROW_H);
   const A = arrange(p, main.clientWidth - 2 * PANEL_PAD, Htot);
   const L = A.L;
   applyTileVars(L);
@@ -819,7 +842,8 @@ function render() {
   bank.style.height = `${A.bankH}px`;
   main.classList.toggle('scroll', !A.fits);
   main.style.maxHeight = A.fits ? '' : `${avail}px`;
-  app.classList.toggle('review', showPanel && !screen);
+  // The board panel takes all the height the tray leaves, so the toolbar sits at the bottom of the screen.
+  panel.style.height = A.fits ? `${Math.floor(avail - A.bankH - 8)}px` : '';
   renderBank(p, placements);
   renderBoard(p, b, L);
   renderReviewBar();
@@ -839,6 +863,24 @@ function render() {
 
   renderOverlay(p);
   syncTimer();
+}
+
+/** One X per Check the level allows to go wrong (the free misses, plus any extra Checks, plus the one that ends the try). */
+function renderMisses(b: BoardState) {
+  const show = !isDaily() && !showPanel && !solving;
+  missRow.hidden = !show;
+  if (!show) return;
+  const total = FREE_MISSES + 1 + (b.extra ?? 0);
+  const used = Math.min(total, b.misses ?? 0);
+  const left = Math.max(0, total - used);
+  missRow.replaceChildren();
+  for (let i = 0; i < total; i++) {
+    const x = el('span', 'miss-x' + (i < used ? ' used' : '') + (i === used && left === 1 ? ' last' : ''), '✕');
+    x.setAttribute('aria-hidden', 'true');
+    missRow.append(x);
+  }
+  missRow.setAttribute('role', 'img');
+  missRow.setAttribute('aria-label', isOut(b) ? 'Out of checks' : left === 1 ? 'Last check' : `${left - 1} free miss${left - 1 === 1 ? '' : 'es'} left`);
 }
 
 function applyTileVars(L: Layout) {
@@ -1461,7 +1503,7 @@ function renderOverlay(p: Puzzle) {
       'Each arrow reads as a two-word phrase, in the arrow’s direction: SEED → MONEY reads “seed money.”',
       'Drag or tap words from the tray into the dashed slots. A word where chains cross has to fit every arrow that touches it.',
       'Tap Check when the board is full. Links that hold turn green; dashed rust arrows need another look. Tap one to see its pair.',
-      'You get one free miss per level. Miss again and you can watch an ad or use a hint to keep going, or start over.',
+      'You get two free misses per level. Miss a third time and you can watch an ad or use a hint to keep going, or start over.',
       'Stuck? Hint locks one correct word into the board.',
     ]) ol.append(el('li', '', t));
     const ok = el('button', 'btn primary', 'Got it');
@@ -1510,7 +1552,7 @@ function renderOverlay(p: Puzzle) {
     over.disabled = adBusy;
     over.onclick = startOver;
     sheet.append(hd,
-      el('p', '', 'That was your free miss. Get one more Check:'),
+      el('p', '', 'That was your third miss. Get one more Check:'),
       adButton('Watch an ad', continueWithAd, 'primary'),
       useHint,
       over);
@@ -1545,7 +1587,10 @@ function adButton(label: string, fn: () => void, kind = '') {
   b.disabled = adBusy;
   if (adBusy) b.querySelector('span')!.textContent = 'Loading ad…';
   b.onclick = () => { void fn(); };
-  return b;
+  if (!adNote) return b;
+  const wrap = el('div', 'ad-wrap');
+  wrap.append(b, el('p', 'ad-note', adNote));
+  return wrap;
 }
 
 // ---------- Tiles: tap and drag ----------

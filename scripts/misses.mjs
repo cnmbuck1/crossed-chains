@@ -1,4 +1,4 @@
-// One free miss per level, the Out of checks sheet (ad / hint / start over), Clear board, and ads for hints.
+// Two free misses per level, the Out of checks sheet (ad / hint / start over), Clear board, and ads for hints.
 // Usage: node scripts/misses.mjs dist/index.html <screenshot dir> [width] [height]
 import { chromium } from 'playwright-core';
 import { pathToFileURL } from 'node:url';
@@ -17,6 +17,7 @@ const ok = (c, label) => { console.log(`${c ? 'PASS' : 'FAIL'} ${label}`); if (!
 const shot = (n) => page.screenshot({ path: `${outDir}/${W}x${H}-${n}.png` });
 const KEY = 'crossed-chains:v1';
 const getSave = () => page.evaluate((KEY) => JSON.parse(localStorage.getItem(KEY)), KEY);
+const misses = () => page.evaluate(() => { const r = document.querySelector('.miss-row'); return r && !r.hidden ? `${r.getAttribute('aria-label')} [${[...r.children].map((x) => (x.classList.contains('used') ? 'x' : 'o')).join('')}]` : ''; });
 const text = (sel) => page.evaluate((sel) => document.querySelector(sel)?.textContent ?? null, sel);
 const visible = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); return !!e && e.getBoundingClientRect().height > 0; }, sel);
 const click = async (sel) => { await page.click(sel); await page.waitForTimeout(150); };
@@ -37,21 +38,25 @@ const wrong = { ...lvl.solution, [slots[0]]: lvl.solution[slots[1]], [slots[1]]:
 
 // ----- Fresh level shows its free miss; toolbar fits with Clear
 await openWith(wrong);
-ok((await text('.puzzle-meta')).includes('1 free miss'), `Meta shows the free miss (${await text('.puzzle-meta')})`);
+ok((await misses()).includes('2 free misses'), `Meta shows two free misses (${await misses()})`);
 ok(await page.evaluate(() => [...document.querySelectorAll('.actions > *')].every((e) => { const r = e.getBoundingClientRect(); return r.right <= innerWidth + 0.5 && r.left >= 0 && e.scrollWidth <= e.clientWidth + 1; })), 'Toolbar (Undo, Clear, Help, Hint, Check) fits unclipped');
 await shot('fresh');
 
-// ----- First wrong Check is free: marks show, last check warned
+// ----- First two wrong Checks are free: marks show, last check warned
 await click('.actions .btn.primary');
-ok((await text('.puzzle-meta')).includes('Last check'), `After the free miss: "Last check" (${await text('.puzzle-meta')})`);
+ok((await misses()).includes('1 free miss'), `After one miss: "1 free miss" (${await misses()})`);
+ok(!(await visible('.out-sheet')), 'No Out of checks sheet after the first miss');
+await click('.actions .btn.primary');
+ok((await misses()).includes('Last check'), `After both free misses: "Last check" (${await misses()})`);
 ok((await text('.status')).includes('revisit'), 'Free miss still shows which links to revisit');
 ok(!(await visible('.out-sheet')), 'No Out of checks sheet after the free miss');
 await shot('free-miss');
 
-// ----- Second wrong Check: out of checks, board locked, no marks for it
+// ----- Third wrong Check: out of checks, board locked, no marks for it
 await click('.actions .btn.primary');
-ok(await visible('.out-sheet'), 'Second miss opens Out of checks');
+ok(await visible('.out-sheet'), 'Third miss opens Out of checks');
 ok((await text('.actions .btn.primary')) === 'Continue', 'Check becomes Continue');
+ok((await misses()) === 'Out of checks [xxx]', `All three X's red (${await misses()})`);
 await shot('out');
 await click('.out-sheet .close');
 const before = (await getSave()).boards[lvl.id].placements;
@@ -65,7 +70,7 @@ await click('.out-sheet .ad-btn');
 ok(await visible('.sim-ad'), 'Simulated test ad plays on the web');
 await shot('ad');
 await click('.sim-ad-close');
-ok(!(await visible('.out-sheet')) && (await text('.puzzle-meta')).includes('Last check'), 'Ad watched: one more Check');
+ok(!(await visible('.out-sheet')) && (await misses()).includes('Last check'), 'Ad watched: one more Check');
 ok((await getSave()).boards[lvl.id].extra === 1, 'Ad granted an extra Check');
 
 // ----- Skipping the ad early earns nothing
@@ -93,7 +98,7 @@ await click('.out-sheet .out-over');
 const s2 = await getSave();
 const b2 = s2.boards[lvl.id];
 ok(b2.misses === 0 && b2.extra === 0 && Object.keys(b2.placements).length === b2.hinted.length, 'Start over: misses reset, only hinted words stay');
-ok((await text('.puzzle-meta')).includes('1 free miss'), 'Start over restores the free miss');
+ok((await misses()).includes('2 free misses'), 'Start over restores both free misses');
 
 // ----- Clear board, with confirm
 await openWith({ ...lvl.solution, [slots[0]]: undefined });
@@ -107,8 +112,9 @@ await click('.confirm-clear');
 ok(Object.keys((await getSave()).boards[lvl.id].placements).length === 0, 'Clear empties the board');
 ok(await page.evaluate(() => document.querySelector('.actions .tool[aria-label="Clear board"]').disabled), 'Clear is disabled on an empty board');
 
-// ----- A right answer after the free miss still solves
+// ----- A right answer after the free misses still solves
 await openWith(wrong);
+await click('.actions .btn.primary');
 await click('.actions .btn.primary');
 await page.evaluate(([KEY, id, sol]) => { const s = JSON.parse(localStorage.getItem(KEY)); s.boards[id].placements = sol; localStorage.setItem(KEY, JSON.stringify(s)); }, [KEY, lvl.id, lvl.solution]);
 await page.reload(); await page.waitForTimeout(300);
@@ -142,12 +148,30 @@ ok(await visible('.confirm-sheet'), 'One tap on Clear opens the confirm');
 await page.tap('.confirm-sheet .btn.quiet'); await page.waitForTimeout(250);
 ok(!(await visible('.confirm-sheet')), 'One tap on Cancel closes it');
 
+// ----- Every third "Next puzzle" plays an ad between levels
+await page.goto(`${base}?nosplash`);
+await page.evaluate((KEY) => localStorage.setItem(KEY, JSON.stringify({ v: 1, level: 0, mode: 'level', boards: {}, solved: {}, hints: { balance: 5, used: 0, earned: 0 }, dailies: {}, prefs: { showTime: false } })), KEY);
+await page.goto(`${base}?nosplash&play&adsec=0`); await page.waitForTimeout(300);
+const adsSeen = [];
+for (let i = 0; i < 3; i++) {
+  const id = await page.evaluate((KEY) => { const s = JSON.parse(localStorage.getItem(KEY)); return s.level; }, KEY);
+  await page.evaluate(([KEY, sol, id]) => { const s = JSON.parse(localStorage.getItem(KEY)); s.boards[id] = { placements: sol, history: [] }; localStorage.setItem(KEY, JSON.stringify(s)); }, [KEY, LEVELS[id].solution, LEVELS[id].id]);
+  await page.reload(); await page.waitForTimeout(300);
+  await click('.actions .btn.primary');
+  await page.waitForSelector('.results-actions .btn.primary', { timeout: 6000 });
+  await click('.results-actions .btn.primary');
+  adsSeen.push(await visible('.sim-ad'));
+  if (adsSeen[i]) { await shot('interstitial'); await click('.sim-ad-close'); }
+}
+ok(adsSeen.join() === 'false,false,true', `An ad plays on the third Next puzzle only (${adsSeen.join()})`);
+ok((await page.evaluate((KEY) => JSON.parse(localStorage.getItem(KEY)).level, KEY)) === 3, 'After the ad, Level 4 opens');
+
 // ----- Daily Chain has no miss limit
 await page.goto(`${base}?nosplash`);
 await page.evaluate((KEY) => { const s = JSON.parse(localStorage.getItem(KEY)); s.mode = 'daily'; s.dailyId = 'daily-2026-12-20'; localStorage.setItem(KEY, JSON.stringify(s)); }, KEY);
 await page.goto(`${base}?nosplash&play&now=2026-12-20T12:00:00Z`); await page.waitForTimeout(300);
 const dm = await text('.puzzle-meta');
-ok(dm.startsWith('#') && !/miss|check/i.test(dm), `Daily Chain shows no miss limit (${dm})`);
+ok(dm.startsWith('#') && (await misses()) === '', `Daily Chain shows no miss X's (${dm})`);
 
 ok(errors.length === 0, `No page errors ${errors.join(' | ')}`);
 console.log(failures ? `${failures} FAILED` : 'ALL PASS');
