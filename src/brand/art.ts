@@ -1,6 +1,5 @@
-// Wordlock brand art. The wordmark and launch screen don't use the Cnmbuck Orb: Chris keeps the Orb for
-// a different line of games (2026-12-19). The app icon below still does until its replacement is chosen.
-import { drawOrbIcon } from './cnmbuck-orb';
+// Wordlock brand art. Nothing here uses the Cnmbuck Orb: Chris keeps the Orb for
+// a different line of games (2026-12-19). The app icon is the crossing padlock Chris chose (2026-12-20).
 
 const WORD_FONT = (fs: number) => `800 ${fs}px -apple-system, "Helvetica Neue", Arial, sans-serif`;
 const BEFORE = 'WORDL', AFTER = 'CK';
@@ -89,33 +88,60 @@ export function drawLaunch(g: CanvasRenderingContext2D, w: number, h: number) {
   drawGameWordmark(g, w / 2, h / 2, Math.min(w * 0.7, h * 1.6));
 }
 
-/** App icon: two chains crossing, with the Orb as the shared tile where they meet. Opaque, square. */
+/** App icon: a gold padlock whose body is a plus of word tiles, two chains crossing at a gold keyhole tile. Opaque, square, no Orb. */
 export function drawAppIcon(g: CanvasRenderingContext2D, size: number) {
-  g.fillStyle = '#05070d';
-  g.fillRect(0, 0, size, size);
-  const glow = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size * 0.6);
-  glow.addColorStop(0, 'rgba(10,30,80,0.95)');
-  glow.addColorStop(1, 'rgba(5,7,13,0)');
-  g.fillStyle = glow;
-  g.fillRect(0, 0, size, size);
+  g.save();
+  g.scale(size / 1024, size / 1024);
+  // Night indigo field with a lavender glow in the corner
+  const bg = g.createRadialGradient(512, 0, 0, 512, 0, 1126);
+  bg.addColorStop(0, '#5a55d8'); bg.addColorStop(0.55, '#1f2160'); bg.addColorStop(1, '#0d0f2b');
+  g.fillStyle = bg; g.fillRect(0, 0, 1024, 1024);
+  const glow = g.createRadialGradient(819, 1024, 0, 819, 1024, 614);
+  glow.addColorStop(0, 'rgba(150,87,214,0.35)'); glow.addColorStop(1, 'rgba(150,87,214,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, 1024, 1024);
 
-  // The two chains: cream rules with arrowheads, reading left→right and top→bottom.
-  const c = size / 2;
-  const lw = size * 0.05;
-  const a = size * 0.1; // start inset
-  const b = size * 0.9; // arrow tip
-  const head = size * 0.075;
-  g.strokeStyle = '#f5f0e6';
-  g.fillStyle = '#f5f0e6';
-  g.lineWidth = lw;
+  // Shackle
+  const t = 200, gap = 18, s = t + gap, cx = 512, cy = 600, r = s, top = 180, bot = cy - t / 2 + 40;
+  const shackle = (dy: number) => {
+    g.beginPath(); g.moveTo(cx - r, bot + dy); g.lineTo(cx - r, top + r + dy);
+    g.arc(cx, top + r + dy, r, Math.PI, 0); g.lineTo(cx + r, bot + dy);
+  };
   g.lineCap = 'round';
-  g.beginPath(); g.moveTo(a, c); g.lineTo(b - head, c); g.stroke();
-  g.beginPath(); g.moveTo(c, a); g.lineTo(c, b - head); g.stroke();
-  g.beginPath(); g.moveTo(b, c); g.lineTo(b - head * 1.3, c - head); g.lineTo(b - head * 1.3, c + head); g.closePath(); g.fill();
-  g.beginPath(); g.moveTo(c, b); g.lineTo(c - head, b - head * 1.3); g.lineTo(c + head, b - head * 1.3); g.closePath(); g.fill();
+  g.strokeStyle = '#9a6a12'; g.lineWidth = 88; shackle(10); g.stroke();
+  const gold = g.createLinearGradient(0, top - 40, 0, bot);
+  gold.addColorStop(0, '#ffe29a'); gold.addColorStop(1, '#ffc14d');
+  g.strokeStyle = gold; g.lineWidth = 80; shackle(0); g.stroke();
+  const hr = r + 21.6;
+  g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 14;
+  g.beginPath(); g.moveTo(cx - hr, top + r + 40); g.lineTo(cx - hr, top + r);
+  g.arc(cx, top + r, hr, Math.PI, Math.PI + 0.6435); g.stroke();
 
-  const orb = size * 0.7;
-  drawOrbIcon(g, orb, c - orb / 2, c - orb / 2);
+  // Tiles: across in white, down in lavender, the shared one gold
+  const colors = {
+    gold: ['#ffe29a', '#ffc14d', '#c98a1c'], white: ['#ffffff', '#e3e6fb', '#9aa0d4'], lav: ['#e2d4ff', '#b89cf0', '#7a5bc4'],
+  };
+  const rr = (x: number, y: number, w: number, h: number, rad: number) => { g.beginPath(); g.roundRect(x, y, w, h, rad); };
+  const tile = (x: number, y: number, c: keyof typeof colors) => {
+    const [hi, lo, depth] = colors[c];
+    g.save();
+    g.shadowColor = 'rgba(5,6,26,0.55)'; g.shadowBlur = 44 * (size / 1024); g.shadowOffsetY = 22 * (size / 1024);
+    g.fillStyle = depth; rr(x, y + 18, t, t, 42); g.fill();
+    g.restore();
+    const face = g.createLinearGradient(0, y, 0, y + t);
+    face.addColorStop(0, hi); face.addColorStop(1, lo);
+    g.fillStyle = face; rr(x, y, t, t, 42); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.45)'; rr(x + 21, y + t * 0.06, t - 42, t * 0.1, t * 0.05); g.fill();
+  };
+  const x0 = cx - t / 2, y0 = cy - t / 2;
+  tile(x0, y0 - s, 'lav'); tile(x0 - s, y0, 'white'); tile(x0 + s, y0, 'white'); tile(x0, y0 + s, 'lav'); tile(x0, y0, 'gold');
+
+  // Keyhole in the shared tile
+  const k = 80, ky = cy - 6;
+  g.fillStyle = g.strokeStyle = '#5a3d06'; g.lineWidth = k * 0.12; g.lineJoin = 'round';
+  g.beginPath(); g.arc(cx, ky - k * 0.25, k * 0.42, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(cx - k * 0.22, ky - k * 0.1); g.lineTo(cx - k * 0.34, ky + k * 0.85);
+  g.lineTo(cx + k * 0.34, ky + k * 0.85); g.lineTo(cx + k * 0.22, ky - k * 0.1); g.closePath(); g.fill(); g.stroke();
+  g.restore();
 }
 
 export function canvasOf(w: number, h: number) {
@@ -123,13 +149,4 @@ export function canvasOf(w: number, h: number) {
   cv.width = Math.round(w);
   cv.height = Math.round(h);
   return { cv, g: cv.getContext('2d')! };
-}
-
-/** Small flat Orb for the header, crisp at the device's pixel ratio. */
-export function orbCanvas(cssPx: number) {
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
-  const { cv, g } = canvasOf(cssPx * dpr, cssPx * dpr);
-  drawOrbIcon(g, cssPx * dpr, 0, 0);
-  cv.style.width = cv.style.height = `${cssPx}px`;
-  return cv;
 }
