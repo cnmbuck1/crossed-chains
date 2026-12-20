@@ -1,0 +1,155 @@
+// One free miss per level, the Out of checks sheet (ad / hint / start over), Clear board, and ads for hints.
+// Usage: node scripts/misses.mjs dist/index.html <screenshot dir> [width] [height]
+import { chromium } from 'playwright-core';
+import { pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
+const [,, htmlPath, outDir, W = '320', H = '568'] = process.argv;
+const LEVELS = JSON.parse(execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', '-e',
+  "import('./src/puzzles.ts').then(({ PUZZLES }) => console.log(JSON.stringify(PUZZLES.map((p) => ({ id: p.id, solution: p.solution })))))"], { encoding: 'utf8' }));
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+const base = pathToFileURL(htmlPath).href;
+let failures = 0;
+const ok = (c, label) => { console.log(`${c ? 'PASS' : 'FAIL'} ${label}`); if (!c) failures++; };
+const shot = (n) => page.screenshot({ path: `${outDir}/${W}x${H}-${n}.png` });
+const KEY = 'crossed-chains:v1';
+const getSave = () => page.evaluate((KEY) => JSON.parse(localStorage.getItem(KEY)), KEY);
+const text = (sel) => page.evaluate((sel) => document.querySelector(sel)?.textContent ?? null, sel);
+const visible = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); return !!e && e.getBoundingClientRect().height > 0; }, sel);
+const click = async (sel) => { await page.click(sel); await page.waitForTimeout(150); };
+const LV = 7;
+const lvl = LEVELS[LV];
+
+/** Opens Level LV+1 with the given placements and wallet. */
+async function openWith(placements, balance = 5) {
+  await page.goto(`${base}?nosplash`);
+  await page.evaluate(([KEY, id, LV, placements, balance]) => {
+    localStorage.setItem(KEY, JSON.stringify({ v: 1, level: LV, mode: 'level', boards: { [id]: { placements, history: [] } }, solved: {}, hints: { balance, used: 0, earned: 0 }, dailies: {}, prefs: { showTime: false } }));
+  }, [KEY, lvl.id, LV, placements, balance]);
+  await page.goto(`${base}?nosplash&play&adsec=0`);
+  await page.waitForTimeout(300);
+}
+const slots = Object.keys(lvl.solution);
+const wrong = { ...lvl.solution, [slots[0]]: lvl.solution[slots[1]], [slots[1]]: lvl.solution[slots[0]] };
+
+// ----- Fresh level shows its free miss; toolbar fits with Clear
+await openWith(wrong);
+ok((await text('.puzzle-meta')).includes('1 free miss'), `Meta shows the free miss (${await text('.puzzle-meta')})`);
+ok(await page.evaluate(() => [...document.querySelectorAll('.actions > *')].every((e) => { const r = e.getBoundingClientRect(); return r.right <= innerWidth + 0.5 && r.left >= 0 && e.scrollWidth <= e.clientWidth + 1; })), 'Toolbar (Undo, Clear, Help, Hint, Check) fits unclipped');
+await shot('fresh');
+
+// ----- First wrong Check is free: marks show, last check warned
+await click('.actions .btn.primary');
+ok((await text('.puzzle-meta')).includes('Last check'), `After the free miss: "Last check" (${await text('.puzzle-meta')})`);
+ok((await text('.status')).includes('revisit'), 'Free miss still shows which links to revisit');
+ok(!(await visible('.out-sheet')), 'No Out of checks sheet after the free miss');
+await shot('free-miss');
+
+// ----- Second wrong Check: out of checks, board locked, no marks for it
+await click('.actions .btn.primary');
+ok(await visible('.out-sheet'), 'Second miss opens Out of checks');
+ok((await text('.actions .btn.primary')) === 'Continue', 'Check becomes Continue');
+await shot('out');
+await click('.out-sheet .close');
+const before = (await getSave()).boards[lvl.id].placements;
+await page.click('.bank .tile, .board .tile').catch(() => {});
+await page.waitForTimeout(150);
+ok(await visible('.out-sheet'), 'Touching a word while out reopens the sheet');
+ok(JSON.stringify((await getSave()).boards[lvl.id].placements) === JSON.stringify(before), 'Board is locked while out');
+
+// ----- Watch an ad → one more Check
+await click('.out-sheet .ad-btn');
+ok(await visible('.sim-ad'), 'Simulated test ad plays on the web');
+await shot('ad');
+await click('.sim-ad-close');
+ok(!(await visible('.out-sheet')) && (await text('.puzzle-meta')).includes('Last check'), 'Ad watched: one more Check');
+ok((await getSave()).boards[lvl.id].extra === 1, 'Ad granted an extra Check');
+
+// ----- Skipping the ad early earns nothing
+await click('.actions .btn.primary');
+ok(await visible('.out-sheet'), 'Missing again: out again');
+await page.evaluate(() => { history.replaceState(null, '', location.href.replace('adsec=0', 'adsec=5')); });
+await page.reload(); await page.waitForTimeout(300);
+await click('.actions .btn.primary');
+await click('.out-sheet .ad-btn');
+await click('.sim-ad-close');
+ok((await getSave()).boards[lvl.id].extra === 1, 'Skipping the ad gives no extra Check');
+ok(await visible('.out-sheet'), 'Still out after skipping');
+
+// ----- Use a hint → hint spent, one word locked, one more Check
+await click('.out-sheet .out-hint');
+const s1 = await getSave();
+ok(s1.hints.balance === 4 && s1.boards[lvl.id].hinted?.length === 1 && s1.boards[lvl.id].extra === 2, 'Hint continue: 1 hint spent, 1 word locked, +1 Check');
+ok(!(await visible('.out-sheet')), 'Sheet closes after the hint');
+await shot('hint-continue');
+
+// ----- Start over → board cleared except hinted words, misses reset
+await click('.actions .btn.primary');
+ok(await visible('.out-sheet'), 'Missing again after the hint: out');
+await click('.out-sheet .out-over');
+const s2 = await getSave();
+const b2 = s2.boards[lvl.id];
+ok(b2.misses === 0 && b2.extra === 0 && Object.keys(b2.placements).length === b2.hinted.length, 'Start over: misses reset, only hinted words stay');
+ok((await text('.puzzle-meta')).includes('1 free miss'), 'Start over restores the free miss');
+
+// ----- Clear board, with confirm
+await openWith({ ...lvl.solution, [slots[0]]: undefined });
+await click('.actions .tool[aria-label="Clear board"]');
+ok(await visible('.confirm-sheet'), 'Clear asks first');
+await shot('clear-confirm');
+await click('.confirm-sheet .btn.quiet');
+ok(Object.keys((await getSave()).boards[lvl.id].placements).length === slots.length - 1, 'Cancel keeps the words');
+await click('.actions .tool[aria-label="Clear board"]');
+await click('.confirm-clear');
+ok(Object.keys((await getSave()).boards[lvl.id].placements).length === 0, 'Clear empties the board');
+ok(await page.evaluate(() => document.querySelector('.actions .tool[aria-label="Clear board"]').disabled), 'Clear is disabled on an empty board');
+
+// ----- A right answer after the free miss still solves
+await openWith(wrong);
+await click('.actions .btn.primary');
+await page.evaluate(([KEY, id, sol]) => { const s = JSON.parse(localStorage.getItem(KEY)); s.boards[id].placements = sol; localStorage.setItem(KEY, JSON.stringify(s)); }, [KEY, lvl.id, lvl.solution]);
+await page.reload(); await page.waitForTimeout(300);
+await click('.actions .btn.primary');
+await page.waitForTimeout(2500);
+ok((await getSave()).solved[lvl.id] === true, 'Solve on the last Check counts');
+
+// ----- Out of hints → watch an ad for a hint
+await openWith({}, 0);
+await click('.hint-btn');
+ok(await visible('.hint-shop .ad-btn'), 'Out of hints offers an ad');
+await shot('hint-shop');
+await click('.hint-shop .ad-btn');
+await click('.sim-ad-close');
+ok((await getSave()).hints.balance === 1, 'Ad for a hint adds one hint');
+
+// ----- Home Hints sheet has the ad option too
+await page.goto(`${base}?nosplash&adsec=0`); await page.waitForTimeout(300);
+await click('.hints-entry');
+ok(await visible('.hint-shop .ad-btn'), 'Home Hints sheet offers an ad for a hint');
+
+// ----- Touch taps: one tap presses a button exactly once (iPhone needed two taps in build 1)
+await openWith(wrong, 5);
+await page.tap('.hint-btn'); await page.waitForTimeout(250);
+const t1 = await getSave();
+ok(t1.hints.balance === 4 && t1.boards[lvl.id].hinted?.length === 1, `One tap on Hint uses exactly one hint (${t1.hints.balance} left)`);
+await page.tap('.actions .btn.primary'); await page.waitForTimeout(250);
+ok((await getSave()).boards[lvl.id].misses === 1, 'One tap on Check checks exactly once');
+await page.tap('.actions .tool[aria-label="Clear board"]'); await page.waitForTimeout(250);
+ok(await visible('.confirm-sheet'), 'One tap on Clear opens the confirm');
+await page.tap('.confirm-sheet .btn.quiet'); await page.waitForTimeout(250);
+ok(!(await visible('.confirm-sheet')), 'One tap on Cancel closes it');
+
+// ----- Daily Chain has no miss limit
+await page.goto(`${base}?nosplash`);
+await page.evaluate((KEY) => { const s = JSON.parse(localStorage.getItem(KEY)); s.mode = 'daily'; s.dailyId = 'daily-2026-12-20'; localStorage.setItem(KEY, JSON.stringify(s)); }, KEY);
+await page.goto(`${base}?nosplash&play&now=2026-12-20T12:00:00Z`); await page.waitForTimeout(300);
+const dm = await text('.puzzle-meta');
+ok(dm.startsWith('#') && !/miss|check/i.test(dm), `Daily Chain shows no miss limit (${dm})`);
+
+ok(errors.length === 0, `No page errors ${errors.join(' | ')}`);
+console.log(failures ? `${failures} FAILED` : 'ALL PASS');
+await browser.close();
+process.exit(failures ? 1 : 0);

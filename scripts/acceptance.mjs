@@ -92,7 +92,7 @@ await shot('home-replay');
 // ----- Level 51: head, padding, tray, toolbar, stable feedback, results and links
 await page.locator('.play-btn').tap(); await page.waitForTimeout(150);
 const L51 = LEVELS[50];
-ok((await page.locator('.puzzle-name').innerText()) === 'Grass to Pit' && (await page.locator('.puzzle-meta').innerText()) === 'Level 51 · Easy', 'Level 51: title on the first line, "Level 51 · Easy" below');
+ok((await page.locator('.puzzle-name').innerText()) === 'Grass to Pit' && (await page.locator('.puzzle-meta').innerText()) === 'Level 51 · Easy · 1 free miss', 'Level 51: title on the first line, "Level 51 · Easy · 1 free miss" below');
 const nameBox = await page.evaluate(() => [document.querySelector('.puzzle-name').getBoundingClientRect().bottom, document.querySelector('.puzzle-meta').getBoundingClientRect().top]);
 ok(await noClip('.puzzle-name, .puzzle-meta'), 'Level 51: title and level line unclipped (level line wraps below when tight)');
 ok(['GRASS', 'PACKET', 'POCKET', 'PIT'].every((w) => true) && /PACKET/.test(await page.locator('.board').innerText()), 'Level 51 uses PACKET');
@@ -103,8 +103,8 @@ const bankCols = await page.evaluate(() => new Set([...document.querySelectorAll
 ok(bankCols === (+W / k >= 300 ? 3 : bankCols) && bankCols >= 2, `Level 51: five words in ${bankCols} tray columns`);
 const pad0 = await padding(6);
 ok(!pad0.length, `Level 51: every word has ≥ 6px side padding, POCKET/WALNUT/CHANGE included${pad0.length ? ` (${pad0.join('; ')})` : ''}`);
-const toolbar = await page.evaluate(() => { const tops = [...document.querySelectorAll('.actions > *')].map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)); return new Set(tops).size === 1 && tops.length === 4; });
-ok(toolbar && await noClip('.actions .tool span, .actions .btn'), 'Level 51: Undo, Help, Hint, Check on one unclipped row');
+const toolbar = await page.evaluate(() => { const tops = [...document.querySelectorAll('.actions > *')].map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)); return new Set(tops).size === 1 && tops.length === 5; });
+ok(toolbar && await noClip('.actions .tool span, .actions .btn'), 'Level 51: Undo, Clear, Help, Hint, Check on one unclipped row');
 await shot('level-51');
 await page.locator('.tool', { hasText: 'Help' }).tap();
 ok(/How to play/.test(await page.locator('.rules-sheet').innerText()), 'Help opens the rules');
