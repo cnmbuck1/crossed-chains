@@ -1,4 +1,4 @@
-// Crossed Chains brand art built on the Cnmbuck Orb kit (the kit files in this folder are unchanged copies).
+// Wordlock brand art built on the Cnmbuck Orb kit (the kit files in this folder are unchanged copies).
 import { drawOrbIcon } from './cnmbuck-orb';
 import { drawOrbWordmark } from './orb-wordmark';
 
@@ -15,13 +15,13 @@ function wordmarkWidth(g: CanvasRenderingContext2D, before: string, after: strin
   return w;
 }
 
-/** CR(O)SSED CHAINS centred in a w×h area, as wide as `fill` of the width allows. */
-export function drawCrossedChainsWordmark(g: CanvasRenderingContext2D, cx: number, cy: number, maxW: number) {
-  const fs = (100 * maxW) / wordmarkWidth(g, 'CR', 'SSED CHAINS', 100);
-  drawOrbWordmark(g, 'CR', 'SSED CHAINS', cx, cy, fs);
+/** WORDL(O)CK (the Orb as the lock's O) centred at (cx, cy), maxW wide. */
+export function drawGameWordmark(g: CanvasRenderingContext2D, cx: number, cy: number, maxW: number) {
+  const fs = (100 * maxW) / wordmarkWidth(g, 'WORDL', 'CK', 100);
+  drawOrbWordmark(g, 'WORDL', 'CK', cx, cy, fs);
 }
 
-/** Launch screen: Gravitor's dark field and glow, with the Crossed Chains wordmark. */
+/** Launch screen: Gravitor's dark field and glow, with the Wordlock wordmark. */
 export function drawLaunch(g: CanvasRenderingContext2D, w: number, h: number) {
   g.fillStyle = '#05070d';
   g.fillRect(0, 0, w, h);
@@ -31,7 +31,7 @@ export function drawLaunch(g: CanvasRenderingContext2D, w: number, h: number) {
   glow.addColorStop(1, 'rgba(5,7,13,0)');
   g.fillStyle = glow;
   g.fillRect(0, 0, w, h);
-  drawCrossedChainsWordmark(g, w / 2, h / 2, Math.min(w * 0.84, h * 1.6));
+  drawGameWordmark(g, w / 2, h / 2, Math.min(w * 0.7, h * 1.6));
 }
 
 /** App icon: two chains crossing, with the Orb as the shared tile where they meet. Opaque, square. */

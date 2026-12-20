@@ -1,4 +1,4 @@
-// The Crossed Chains levels: 20 handmade ones, then the generated ones (src/levels.gen.ts).
+// The Wordlock levels: 20 handmade ones, then the generated ones (src/levels.gen.ts).
 //
 // Each puzzle is fixed words and empty slots placed on a small grid, the directed links between them,
 // and a word bank. Every link accepts the phrases in the shared DICTIONARY below whose words can meet on

@@ -114,7 +114,7 @@ export function resultLines(r: DailyResult, withTime: boolean) {
 
 export function shareText(d: DailyBoard, p: Puzzle, r: DailyResult, withTime: boolean) {
   return [
-    `Crossed Chains · Daily #${d.n} · ${prettyDate(d.date)}`,
+    `Wordlock · Daily #${d.n} · ${prettyDate(d.date)}`,
     resultLines(r, withTime) + (r.onTime ? '' : ' · Catch-up'),
     silhouette(p),
     'Can you solve the same chain?',

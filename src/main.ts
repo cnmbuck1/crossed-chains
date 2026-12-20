@@ -1,7 +1,7 @@
 import './style.css';
 import { PUZZLES, DAILY_PUZZLES, type Link, type Puzzle } from './puzzles';
 import { evalBoard, evalLink, slotIds, type Placements } from './logic';
-import { canvasOf, drawAppIcon, drawLaunch, drawCrossedChainsWordmark } from './brand/art';
+import { canvasOf, drawAppIcon, drawLaunch, drawGameWordmark } from './brand/art';
 import {
   challengeLink, dailyById, dailyState, formatTime, initClock, isOpen, now, prettyDate, recentBoards, resultLines, shareText, streak, todaysBoard, windowEnd,
   type DailyBoard, type DailyRecord,
@@ -1060,18 +1060,18 @@ function dailyStatusLine() {
   return `${date} · Ready${sk ? ` · ${sk}-day streak` : ''}`;
 }
 
-/** The brand wordmark, CR(O)SSED CHAINS with the Orb, drawn crisp for the screen. */
+/** The brand wordmark, WORDL(O)CK with the Orb, drawn crisp for the screen. */
 function wordmark(cssW: number) {
   const dpr = Math.min(3, window.devicePixelRatio || 1);
   const h = cssW * 0.24;
   const { cv, g } = canvasOf(cssW * dpr, h * dpr);
   // Leave room round the letters so their glow fades out inside the canvas.
-  drawCrossedChainsWordmark(g, cv.width / 2, cv.height / 2, cv.width * 0.9);
+  drawGameWordmark(g, cv.width / 2, cv.height / 2, Math.min(cv.width * 0.9, cv.height * 2.6));
   cv.style.width = `${cssW}px`;
   cv.style.height = `${h}px`;
   cv.className = 'wordmark';
   cv.setAttribute('role', 'img');
-  cv.setAttribute('aria-label', 'Crossed Chains');
+  cv.setAttribute('aria-label', 'Wordlock');
   return cv;
 }
 
