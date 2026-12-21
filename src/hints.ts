@@ -32,3 +32,10 @@ export async function requestMoreHints(w: HintWallet): Promise<number> {
   w.balance += PROTOTYPE_REFILL;
   return PROTOTYPE_REFILL;
 }
+
+/** A rewarded ad earns one hint. */
+export const HINTS_PER_AD = 1;
+export function earnFromAd(w: HintWallet): number {
+  w.balance += HINTS_PER_AD;
+  return HINTS_PER_AD;
+}

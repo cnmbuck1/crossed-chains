@@ -13,7 +13,9 @@ const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
-const url = pathToFileURL(htmlPath).href + '?nosplash&play';
+// freemiss lifts the miss limit (this test checks wrong boards many times) and noads skips the between-levels ad;
+// scripts/misses.mjs tests both.
+const url = pathToFileURL(htmlPath).href + '?nosplash&play&freemiss=999&noads';
 await page.goto(url);
 let failures = 0;
 const ok = (cond, label) => { console.log(`${cond ? 'PASS' : 'FAIL'} ${label}`); if (!cond) failures++; };
@@ -203,9 +205,12 @@ await shot('l5-plant');
 const bar = await page.evaluate(() => {
   const a = document.querySelector('.actions').getBoundingClientRect(), c = document.querySelector('.actions .btn.primary').getBoundingClientRect();
   const tops = [...document.querySelectorAll('.actions > *')].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
-  return { ratio: c.width / a.width, oneRow: new Set(tops).size === 1 && tops.length === 4, bg: getComputedStyle(document.querySelector('.actions .btn.primary')).backgroundImage };
+  const toolTops = [...document.querySelectorAll('.actions .tool')].map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); });
+  return { roomy: document.getElementById('app').classList.contains('roomy'), ratio: c.width / a.width, oneRow: new Set(tops).size === 1 && tops.length === 5, toolsRow: new Set(toolTops).size === 1 && toolTops.length === 4, checkBelow: c.top > Math.max(...toolTops), bg: getComputedStyle(document.querySelector('.actions .btn.primary')).backgroundImage };
 });
-ok(bar.ratio > 0.2 && bar.ratio <= 0.4 && bar.oneRow && /gradient/.test(bar.bg), `Toolbar: Undo, Help, Hint and an indigo Check on one row (Check ${Math.round(bar.ratio * 100)}% of the row)`);
+// Tall phones give Check its own full-width row under the four tools.
+if (bar.roomy) ok(bar.toolsRow && bar.checkBelow && bar.ratio > 0.95 && /gradient/.test(bar.bg), `Toolbar (tall phone): Undo, Clear, Help, Hint on one row, an indigo Check full width below (${Math.round(bar.ratio * 100)}%)`);
+else ok(bar.ratio > 0.2 && bar.ratio <= 0.4 && bar.oneRow && /gradient/.test(bar.bg), `Toolbar: Undo, Clear, Help, Hint and an indigo Check on one row (Check ${Math.round(bar.ratio * 100)}% of the row)`);
 await page.locator('.levels-btn').tap(); await page.locator('.reset-row .btn').tap();
 ok((await page.locator('.board .tile').count()) === 0, 'L5: Reset puzzle (in Levels) empties the board');
 await place('DOG', 'A'); await place('HOUSE', 'B'); await tapBank('PLANT');

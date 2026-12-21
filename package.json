@@ -25,6 +25,7 @@
     "vite-plugin-singlefile": "^2.3.4"
   },
   "dependencies": {
+    "@capacitor-community/admob": "^8.5.1",
     "@capacitor/core": "^8.7.1",
     "@capacitor/ios": "^8.7.1"
   }

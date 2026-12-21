@@ -6,7 +6,8 @@ import {
   challengeLink, dailyById, dailyState, formatTime, initClock, isOpen, now, prettyDate, recentBoards, resultLines, shareText, streak, todaysBoard, windowEnd,
   type DailyBoard, type DailyRecord,
 } from './daily';
-import { earnForSolve, freshWallet, requestMoreHints, type HintWallet } from './hints';
+import { earnForSolve, earnFromAd, freshWallet, requestMoreHints, type HintWallet } from './hints';
+import { INTERSTITIAL_EVERY, initAds, lastAdError, showInterstitial, watchRewardedAd } from './ads';
 
 // ---------- Saved state ----------
 
@@ -18,6 +19,12 @@ interface BoardState {
   feedback?: Mark[] | null;
   /** Slots filled by a hint. Their words are locked in place. */
   hinted?: string[];
+  /** Wrong Checks on a level board (Daily Chain boards don't count misses). */
+  misses?: number;
+  /** Extra Checks bought with an ad or a hint after running out. */
+  extra?: number;
+  /** Wrong combinations already checked on this level. Checking one again costs no miss. */
+  tried?: string[];
 }
 interface Save {
   v: 1; level: number; boards: Record<string, BoardState>; solved: Record<string, boolean>; hints: HintWallet;
@@ -25,6 +32,8 @@ interface Save {
   mode?: 'level' | 'daily'; dailyId?: string;
   dailies: Record<string, DailyRecord>;
   prefs: { showTime: boolean };
+  /** "Next puzzle" taps since the last between-levels ad. */
+  sinceAd?: number;
 }
 
 const KEY = 'crossed-chains:v1';
@@ -70,6 +79,17 @@ const allSolved = () => PUZZLES.every((q) => save.solved[q.id]);
 const firstUnsolved = () => PUZZLES.findIndex((q) => !save.solved[q.id]);
 /** Prototype tester setting: every level open, for random testing. Turn off to restore the unlock order. */
 const TESTER_UNLOCK_ALL = true;
+/** Each level allows two wrong Checks for free (`?freemiss=N` changes it for testing). The third miss locks the board until the player watches an ad, uses a hint, or starts over. */
+const FREE_MISSES = Math.max(0, Number(new URLSearchParams(location.search).get('freemiss') ?? 2) || 0);
+/** Wrong Checks the open board can still take before it locks (0 = the next miss locks it). Null on a Daily Chain. */
+function missesLeft(b = board()): number | null {
+  if (isDaily()) return null;
+  return Math.max(0, FREE_MISSES + (b.extra ?? 0) - (b.misses ?? 0));
+}
+/** Out of Checks: the board is locked until the player continues. */
+const isOut = (b = board()) => !isDaily() && (b.misses ?? 0) > FREE_MISSES + (b.extra ?? 0);
+/** No moves allowed: solving, solved, or out of Checks. */
+const frozen = () => showPanel || solving || isOut();
 const isUnlocked = (i: number) => TESTER_UNLOCK_ALL || allSolved() || i <= firstUnsolved() || !!save.solved[PUZZLES[i].id] || i === save.level;
 
 // ---------- Transient UI state ----------
@@ -106,6 +126,13 @@ const PACK = 20;
 /** One-off line after a hint is used, bought or earned. */
 let hintMsg = '';
 let earnedHint = false;
+/** The "Out of checks" sheet and the Clear-board confirm. */
+let showOutSheet = false;
+let showClearConfirm = false;
+/** An ad is playing: the sheets' buttons wait for it. */
+let adBusy = false;
+/** Why the last ad didn't play, shown under the ad buttons. */
+let adNote = '';
 
 // ---------- Moves (each one is a single undo step) ----------
 
@@ -190,7 +217,31 @@ function resetPuzzle() {
 function check() {
   const p = puzzle();
   const b = board();
+  if (isOut(b)) { showOutSheet = true; render(); return; }
   const { results, solved } = evalBoard(p, b.placements);
+  if (!isDaily() && !solved) {
+    // The same words in the same slots as a Check that already missed: say so, and don't charge a miss.
+    const key = slotIds(p).map((s) => `${s}=${b.placements[s] ?? ''}`).join('|');
+    if (b.tried?.includes(key)) {
+      b.feedback = results.map((r) => (r.status === 'empty' ? null : r.status));
+      persist();
+      selected = null; hintLink = null; focusLink = null; showRules = false;
+      hintMsg = '<span class="bad">Already tried.</span> <span class="soft">No miss charged.</span>';
+      shakeBoard();
+      render();
+      return;
+    }
+    b.tried = [...(b.tried ?? []), key];
+    b.misses = (b.misses ?? 0) + 1;
+    if (isOut(b)) {
+      // The miss that runs out shows no marks: what to fix is what the ad, hint or restart pays for.
+      selected = null; hintLink = null; focusLink = null; showRules = false; hintMsg = '';
+      showOutSheet = true;
+      persist();
+      render();
+      return;
+    }
+  }
   b.feedback = results.map((r) => (r.status === 'empty' ? null : r.status));
   selected = null; hintLink = null; focusLink = null; showRules = false; hintMsg = '';
   if (isDaily()) {
@@ -294,6 +345,7 @@ setInterval(() => { if (runSince != null) syncTimer(); }, 5000);
 
 function hint() {
   if (showPanel || solving) return;
+  if (isOut()) { showOutSheet = true; render(); return; }
   const p = puzzle(), b = board();
   const s = hintSlot();
   selected = null; hintLink = null; focusLink = null; showRules = false;
@@ -321,6 +373,71 @@ async function buyHints() {
   render();
 }
 
+function shakeBoard() {
+  panel.classList.remove('shake');
+  void panel.offsetWidth; // restart the animation
+  panel.classList.add('shake');
+  setTimeout(() => panel.classList.remove('shake'), 500);
+}
+
+/** Out of Checks → watch an ad for one more Check. */
+async function continueWithAd() {
+  if (adBusy) return;
+  adBusy = true; adNote = ''; render();
+  const ok = await watchRewardedAd();
+  adBusy = false; adNote = lastAdError;
+  if (ok) {
+    const b = board();
+    b.extra = (b.extra ?? 0) + 1;
+    showOutSheet = false;
+    hintMsg = 'One more Check. Make it count.';
+    persist();
+  }
+  render();
+}
+
+/** Out of Checks → spend a hint: it locks a word and buys one more Check. */
+function continueWithHint() {
+  if (save.hints.balance <= 0) return;
+  const b = board();
+  b.extra = (b.extra ?? 0) + 1;
+  showOutSheet = false;
+  hint();
+  if (hintMsg.startsWith('Hint:')) hintMsg += ' One more Check.';
+  persist();
+  render();
+}
+
+/** Out of Checks → start the level over: every word back to the tray, misses reset. Hinted words stay. */
+function startOver() {
+  const b = board();
+  b.misses = 0; b.extra = 0; b.feedback = null;
+  showOutSheet = false;
+  const kept = withHints({});
+  b.history = [];
+  b.placements = kept;
+  selected = null; hintLink = null; focusLink = null; showRules = false; hintMsg = '';
+  persist();
+  render();
+}
+
+/** Watch an ad for a free hint (Hints sheet and Out of hints). */
+async function adForHint() {
+  if (adBusy) return;
+  adBusy = true; adNote = ''; render();
+  const ok = await watchRewardedAd();
+  adBusy = false; adNote = lastAdError;
+  if (ok) { earnFromAd(save.hints); persist(); hintMsg = 'You earned a hint.'; showHintShop = false; }
+  render();
+}
+
+/** Clear board (after the confirm). Hinted words stay; misses carry on. */
+function clearBoard() {
+  showClearConfirm = false;
+  resetPuzzle();
+  render();
+}
+
 function goLevel(i: number, fresh = false) {
   syncTimer(true);
   save.level = i;
@@ -330,7 +447,7 @@ function goLevel(i: number, fresh = false) {
   if (fresh) delete save.boards[PUZZLES[i].id];
   persist();
   selected = null; hintLink = null; focusLink = null; hintCursor = 0; rulesShown = false; showRules = false; hintMsg = ''; earnedHint = false;
-  showPanel = false; screen = null; solving = false;
+  showPanel = false; screen = null; solving = false; showOutSheet = false; showClearConfirm = false;
   // Reopening a board that is already solved shows it solved.
   if (save.solved[puzzle().id] && evalBoard(puzzle(), board().placements).solved) {
     board().feedback = evalBoard(puzzle(), board().placements).results.map(() => 'ok');
@@ -348,7 +465,7 @@ function openDaily(id: string, fresh = false) {
   persist();
   view = 'game';
   selected = null; hintLink = null; focusLink = null; hintCursor = 0; rulesShown = false; showRules = false; hintMsg = ''; earnedHint = false;
-  showPanel = false; screen = null; solving = false; practiceSolve = false; toast = '';
+  showPanel = false; screen = null; solving = false; practiceSolve = false; toast = ''; showOutSheet = false; showClearConfirm = false;
   if (save.dailies[id]?.result && evalBoard(puzzle(), board().placements).solved) {
     board().feedback = evalBoard(puzzle(), board().placements).results.map(() => 'ok');
     showPanel = true;
@@ -360,7 +477,7 @@ function openDaily(id: string, fresh = false) {
 function goHome() {
   syncTimer(true);
   view = 'home';
-  showHintShop = false; showRulesSheet = false; screen = null; toast = '';
+  showHintShop = false; showRulesSheet = false; showOutSheet = false; showClearConfirm = false; screen = null; toast = '';
   render();
 }
 
@@ -391,7 +508,14 @@ function restartCurrent() {
   else goLevel(save.level, true);
 }
 
-function nextPuzzle() {
+/** Every INTERSTITIAL_EVERY-th "Next puzzle" plays an ad first (the count is saved, so reopening the app doesn't reset it). */
+async function nextPuzzle() {
+  save.sinceAd = (save.sinceAd ?? 0) + 1;
+  if (save.sinceAd >= INTERSTITIAL_EVERY) {
+    save.sinceAd = 0;
+    persist();
+    await showInterstitial();
+  }
   for (let k = 1; k <= PUZZLES.length; k++) {
     const i = (save.level + k) % PUZZLES.length;
     if (!save.solved[PUZZLES[i].id]) return goLevel(i);
@@ -434,7 +558,7 @@ interface Layout {
 }
 
 /** Board geometry at one font and tile size. Gaps and connectors shorten before anything else. */
-function layoutAt(p: Puzzle, fs: number, tileH: number, W: number, H: number): Layout {
+function layoutAt(p: Puzzle, fs: number, tileH: number, W: number, H: number, grow = false): Layout {
   const cols = Math.max(...p.nodes.map((n) => n.col)) + 1;
   const rows = Math.max(...p.nodes.map((n) => n.row)) + 1;
   // Same minimum padding on every tile (clue, slot, bank), plus the border, measured in the tile font.
@@ -448,6 +572,9 @@ function layoutAt(p: Puzzle, fs: number, tileH: number, W: number, H: number): L
   let gapY = 30;
   const needH = () => rows * tileH + (rows - 1) * gapY;
   while (gapY > 24 && needH() > H) gapY -= 1;
+  // On tall screens, open the rows up so the board fills its panel instead of huddling in the middle.
+  const maxGapY = Math.round(tileH * 1.5);
+  while (grow && rows > 1 && gapY < maxGapY && needH() + (rows - 1) <= H) gapY += 1;
   const colX: number[] = [];
   colW.reduce((x, w, c) => ((colX[c] = x), x + w + gapX), 0);
   const box: Layout['box'] = {};
@@ -455,6 +582,11 @@ function layoutAt(p: Puzzle, fs: number, tileH: number, W: number, H: number): L
   return { fs, tileH, slotW, w: sumW + gapX * (cols - 1), h: needH(), box };
 }
 
+/** Largest lettering and tile height; tall phones can use them, short screens step down. */
+const FS_MAX = 20;
+const TILE_H_MAX = 54;
+/** Height of the row of miss X's at the top of the board panel. */
+const MISS_ROW_H = 20;
 const BANK_GAP = 6;
 const BANK_PAD = 16;
 const PAD_X = 10;
@@ -474,8 +606,8 @@ interface Arrangement { L: Layout; perRow: number; bankH: number; fits: boolean 
 function arrange(p: Puzzle, W: number, Htot: number): Arrangement {
   const n = p.bank.length;
   let last: Arrangement | null = null;
-  for (let fs = 17; fs >= 11; fs -= 0.5) {
-    const tileH = Math.round(Math.min(46, Math.max(31, fs * 2.75)));
+  for (let fs = FS_MAX; fs >= 11; fs -= 0.5) {
+    const tileH = Math.round(Math.min(TILE_H_MAX, Math.max(31, fs * 2.75)));
     const slotW = layoutAt(p, fs, tileH, W, 9999).slotW;
     let perRow = n <= 4 ? n : Math.ceil(n / 2);
     while (perRow > 1 && perRow * slotW + (perRow - 1) * BANK_GAP > W) perRow--;
@@ -484,7 +616,7 @@ function arrange(p: Puzzle, W: number, Htot: number): Arrangement {
     const room = Htot - bankH - 2 * BOARD_PAD_Y;
     const L = layoutAt(p, fs, tileH, W, room);
     last = { L, perRow, bankH, fits: L.w <= W && L.h <= room };
-    if (last.fits) return last;
+    if (last.fits) return { ...last, L: layoutAt(p, fs, tileH, W, room, true) };
   }
   // Too tall even at 11px: the board scrolls, but it must never be wider than the screen
   // (very narrow or zoomed views), so keep shrinking until it fits across.
@@ -612,7 +744,9 @@ status.setAttribute('aria-live', 'polite');
 const main = el('div', 'main');
 const panel = el('div', 'panel');
 const boardEl = el('div', 'board');
-panel.append(boardEl);
+// Misses as a row of X's at the top of the board: grey until a miss turns one red.
+const missRow = el('div', 'miss-row');
+panel.append(missRow, boardEl);
 const bank = el('div', 'bank');
 const reviewBar = el('div', 'review-bar');
 const actions = el('div', 'actions');
@@ -623,6 +757,8 @@ const tool = (label: string, _icon: string, fn: () => void) => {
   return b;
 };
 const undoBtn = tool('Undo', ICONS.undo, undo);
+const clearBtn = tool('Clear', ICONS.reset, () => { if (!frozen()) { showClearConfirm = true; render(); } });
+clearBtn.setAttribute('aria-label', 'Clear board');
 const helpBtn = tool('Help', ICONS.help, help);
 const hintBtn = tool('Hint', ICONS.hint, hint);
 hintBtn.classList.add('hint-btn');
@@ -630,7 +766,7 @@ const hintCount = el('b', 'count');
 hintBtn.append(hintCount);
 const checkBtn = el('button', 'btn primary', 'Check');
 checkBtn.onclick = check;
-actions.append(undoBtn, helpBtn, hintBtn, checkBtn);
+actions.append(undoBtn, clearBtn, helpBtn, hintBtn, checkBtn);
 main.append(panel, bank);
 const overlay = el('div');
 // Takes whatever height is left, so the toolbar sits right under the bank on short boards.
@@ -679,6 +815,7 @@ function renderStatus(p: Puzzle, b: BoardState) {
       : `Tap a highlighted slot for <span class="pair">${esc(selected.word)}</span>`);
   }
   if (solving || showPanel) return setStatus('<span class="good">Every link holds.</span>');
+  if (isOut(b)) return setStatus('<span class="bad">Out of checks.</span> <span class="soft">Tap Continue.</span>');
   if (b.feedback) {
     const ok = b.feedback.filter((m) => m === 'ok').length;
     const bad = b.feedback.filter((m) => m === 'bad').length;
@@ -706,12 +843,19 @@ function render() {
   metaEl.textContent = d
     ? `#${d.n} · ${prettyDate(d.date)}${dailyRec(d.id).result && !showPanel && !solving ? ' · Practice' : ''}`
     : `Level ${save.level + 1} · ${p.difficulty}`;
+  renderMisses(b);
   renderStatus(p, b);
 
   // The board panel and the bank tray share the space between the feedback line and the action bar.
   // The spacer below the toolbar holds the rest, so count it as room the board may use.
+  // Tall phones: Check gets its own full-width row under the tools.
+  // Set the toolbar's shape before measuring: review mode swaps the toolbar for the review bar.
+  app.classList.toggle('review', showPanel && !screen);
+  app.classList.toggle('roomy', app.clientHeight >= 640);
+  // Measure the free height with the panel collapsed, so the last board's panel height can't inflate it.
+  panel.style.height = '0px';
   const avail = main.offsetHeight + spacer.offsetHeight;
-  const Htot = avail - 2 * PANEL_PAD - 8;
+  const Htot = avail - 2 * PANEL_PAD - 8 - (missRow.hidden ? 0 : MISS_ROW_H);
   const A = arrange(p, main.clientWidth - 2 * PANEL_PAD, Htot);
   const L = A.L;
   applyTileVars(L);
@@ -719,22 +863,45 @@ function render() {
   bank.style.height = `${A.bankH}px`;
   main.classList.toggle('scroll', !A.fits);
   main.style.maxHeight = A.fits ? '' : `${avail}px`;
-  app.classList.toggle('review', showPanel && !screen);
+  // The board panel takes all the height the tray leaves, so the toolbar sits at the bottom of the screen.
+  panel.style.height = A.fits ? `${Math.floor(avail - A.bankH - 8)}px` : '';
   renderBank(p, placements);
   renderBoard(p, b, L);
   renderReviewBar();
 
   const filled = Object.keys(placements).length;
-  undoBtn.disabled = !b.history.length || showPanel || solving;
+  const out = isOut(b);
+  undoBtn.disabled = !b.history.length || frozen();
+  clearBtn.disabled = Object.keys(placements).length <= (b.hinted?.length ?? 0) || frozen();
   helpBtn.disabled = showPanel || solving;
   hintBtn.disabled = showPanel || solving;
   hintCount.textContent = String(save.hints.balance);
   hintCount.classList.toggle('empty', save.hints.balance <= 0);
   hintBtn.setAttribute('aria-label', `Hint, ${save.hints.balance} left`);
-  checkBtn.disabled = !filled || showPanel || solving;
+  checkBtn.disabled = (!filled && !out) || showPanel || solving;
+  checkBtn.textContent = out ? 'Continue' : 'Check';
+  app.classList.toggle('out', out);
 
   renderOverlay(p);
   syncTimer();
+}
+
+/** One X per Check the level allows to go wrong (the free misses, plus any extra Checks, plus the one that ends the try). */
+function renderMisses(b: BoardState) {
+  const show = !isDaily() && !showPanel && !solving;
+  missRow.hidden = !show;
+  if (!show) return;
+  const total = FREE_MISSES + 1 + (b.extra ?? 0);
+  const used = Math.min(total, b.misses ?? 0);
+  const left = Math.max(0, total - used);
+  missRow.replaceChildren();
+  for (let i = 0; i < total; i++) {
+    const x = el('span', 'miss-x' + (i < used ? ' used' : '') + (i === used && left === 1 ? ' last' : ''), '✕');
+    x.setAttribute('aria-hidden', 'true');
+    missRow.append(x);
+  }
+  missRow.setAttribute('role', 'img');
+  missRow.setAttribute('aria-label', isOut(b) ? 'Out of checks' : left === 1 ? 'Last check' : `${left - 1} free miss${left - 1 === 1 ? '' : 'es'} left`);
 }
 
 function applyTileVars(L: Layout) {
@@ -1186,6 +1353,7 @@ function renderHomeScreen() {
     sheet.append(hd,
       el('p', '', 'On any puzzle, Hint locks one correct word into the board.'),
       el('p', 'soft', 'You earn a free hint every 5 puzzles you solve. In the prototype, more hints are free.'),
+      adButton('Watch an ad for a hint', adForHint),
       get);
     modal.append(sheet);
     homeEl.append(modal);
@@ -1356,6 +1524,7 @@ function renderOverlay(p: Puzzle) {
       'Each arrow reads as a two-word phrase, in the arrow’s direction: SEED → MONEY reads “seed money.”',
       'Drag or tap words from the tray into the dashed slots. A word where chains cross has to fit every arrow that touches it.',
       'Tap Check when the board is full. Links that hold turn green; dashed rust arrows need another look. Tap one to see its pair.',
+      'You get two free misses per level. Miss a third time and you can watch an ad or use a hint to keep going, or start over.',
       'Stuck? Hint locks one correct word into the board.',
     ]) ol.append(el('li', '', t));
     const ok = el('button', 'btn primary', 'Got it');
@@ -1380,10 +1549,69 @@ function renderOverlay(p: Puzzle) {
     sheet.append(hd,
       el('p', '', 'A hint locks one correct word into the board.'),
       el('p', 'soft', `You also earn a free hint every 5 puzzles you solve. In the prototype, more hints are free.`),
+      adButton('Watch an ad for a hint', adForHint),
       get);
     modal.append(sheet);
     overlay.append(modal);
   }
+  if (showOutSheet && isOut()) {
+    const modal = el('div', 'modal');
+    const closeIt = () => { if (!adBusy) { showOutSheet = false; render(); } };
+    modal.onclick = (e) => { if (e.target === modal) closeIt(); };
+    const sheet = el('div', 'sheet out-sheet');
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-label', 'Out of checks');
+    const hd = el('div', 'sheet-head');
+    const close = el('button', 'close', 'Close');
+    close.onclick = closeIt;
+    hd.append(el('h2', '', 'Out of checks'), close);
+    const n = save.hints.balance;
+    const useHint = el('button', 'btn out-hint', n ? `Use a hint, it locks a word (${n})` : 'No hints left');
+    useHint.disabled = !n || adBusy;
+    useHint.onclick = continueWithHint;
+    const over = el('button', 'link-btn out-over', 'Start over with a clear board');
+    over.disabled = adBusy;
+    over.onclick = startOver;
+    sheet.append(hd,
+      el('p', '', 'That was your third miss. Get one more Check:'),
+      adButton('Watch an ad', continueWithAd, 'primary'),
+      useHint,
+      over);
+    modal.append(sheet);
+    overlay.append(modal);
+  }
+  if (showClearConfirm) {
+    const modal = el('div', 'modal');
+    const closeIt = () => { showClearConfirm = false; render(); };
+    modal.onclick = (e) => { if (e.target === modal) closeIt(); };
+    const sheet = el('div', 'sheet confirm-sheet');
+    sheet.setAttribute('role', 'alertdialog');
+    sheet.setAttribute('aria-label', 'Clear the board?');
+    const row = el('div', 'confirm-row');
+    const cancel = el('button', 'btn quiet', 'Cancel');
+    cancel.onclick = closeIt;
+    const yes = el('button', 'btn primary confirm-clear', 'Clear');
+    yes.onclick = clearBoard;
+    row.append(cancel, yes);
+    sheet.append(el('h2', '', 'Clear the board?'),
+      el('p', 'soft', board().hinted?.length ? 'Every word goes back to the tray. Hinted words stay.' : 'Every word goes back to the tray.'),
+      row);
+    modal.append(sheet);
+    overlay.append(modal);
+  }
+}
+
+/** A "watch an ad" button with a small TEST AD tag. It waits while an ad plays. */
+function adButton(label: string, fn: () => void, kind = '') {
+  const b = el('button', `btn ad-btn ${kind}`.trim());
+  b.innerHTML = `<span>${esc(label)}</span><span class="ad-tag">AD</span>`;
+  b.disabled = adBusy;
+  if (adBusy) b.querySelector('span')!.textContent = 'Loading ad…';
+  b.onclick = () => { void fn(); };
+  if (!adNote) return b;
+  const wrap = el('div', 'ad-wrap');
+  wrap.append(b, el('p', 'ad-note', adNote));
+  return wrap;
 }
 
 // ---------- Tiles: tap and drag ----------
@@ -1406,7 +1634,7 @@ function tileEl(word: string, from: string | null) {
 }
 
 function tapTile(word: string, from: string | null) {
-  if (showPanel || solving) return;
+  if (frozen()) { if (isOut()) { showOutSheet = true; render(); } return; }
   markStarted();
   if (selected?.word === word) { selected = null; render(); return; }
   if (from) {
@@ -1433,6 +1661,7 @@ interface Drag {
 let drag: Drag | null = null;
 
 function startPointer(e: PointerEvent, t: HTMLElement, word: string, from: string | null) {
+  if (isOut() && !showPanel) { showOutSheet = true; render(); return; }
   if (showPanel || solving || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
   e.preventDefault();
   markStarted();
@@ -1510,6 +1739,36 @@ function onCancel(e: PointerEvent) {
   render();
 }
 
+// ---------- Taps on iPhone ----------
+// In the iOS web view a button tap sometimes produced no click, so Check and Hint needed a second tap
+// (Chris, TestFlight build 1). A touch that starts and ends on the same button now presses it at once,
+// and the late click iOS may still send for that touch is dropped, so nothing fires twice.
+// Word tiles keep their own drag-and-tap handling.
+function installFastTaps() {
+  let down: { btn: HTMLButtonElement; id: number; x: number; y: number } | null = null;
+  let fired: { btn: HTMLButtonElement; at: number } | null = null;
+  const btnOf = (t: EventTarget | null) => (t instanceof Element ? t.closest('button') : null) as HTMLButtonElement | null;
+  document.addEventListener('pointerdown', (e) => {
+    const b = btnOf(e.target);
+    down = e.pointerType === 'touch' && b && !b.classList.contains('tile') ? { btn: b, id: e.pointerId, x: e.clientX, y: e.clientY } : null;
+  }, true);
+  document.addEventListener('pointercancel', () => { down = null; }, true);
+  document.addEventListener('pointerup', (e) => {
+    const d = down; down = null;
+    if (!d || e.pointerId !== d.id || d.btn.disabled || !d.btn.isConnected) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) return;
+    const r = d.btn.getBoundingClientRect();
+    if (e.clientX < r.left - 4 || e.clientX > r.right + 4 || e.clientY < r.top - 4 || e.clientY > r.bottom + 4) return;
+    fired = { btn: d.btn, at: Date.now() };
+    d.btn.click();
+  }, true);
+  document.addEventListener('click', (e) => {
+    // Drop the browser's own click for a touch already handled above (its target may be the same
+    // button, or whatever the re-render put under the finger).
+    if (e.isTrusted && fired && Date.now() - fired.at < 800) { e.preventDefault(); e.stopPropagation(); fired = null; }
+  }, true);
+}
+
 // ---------- Launch screen, icons, start ----------
 
 function showSplash() {
@@ -1553,6 +1812,8 @@ function start(data: { save?: Save } = {}) {
   if (data.save?.v === 1 && !stored) save = data.save;
   hot?.snapshot(() => ({ save }));
   installIcons();
+  initAds();
+  installFastTaps();
   window.addEventListener('resize', () => { if (!drag) render(); });
   initClock(location.search);
   if (isDaily()) openDaily(save.dailyId!); else goLevel(save.level);

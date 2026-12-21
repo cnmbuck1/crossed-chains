@@ -491,3 +491,55 @@ body { background: var(--night-bg); background-attachment: fixed; color: var(--o
 .tool .count.empty { background: none; color: rgba(255, 255, 255, 0.35); }
 .tool:disabled .count { background: none; color: inherit; }
 .status { margin-top: 4px; }
+
+/* Build 13: one free miss, test ads, Clear board */
+.puzzle-meta .miss-note { color: inherit; }
+.puzzle-meta .miss-note.last { color: #ff9a7a; font-weight: 700; }
+.out-sheet p, .confirm-sheet p { margin: 6px 0; font-size: 15px; }
+.out-sheet .soft, .confirm-sheet .soft { color: var(--muted); font-size: 13px; }
+.out-sheet .btn { width: 100%; margin-top: 10px; }
+.out-sheet .btn.quiet, .confirm-sheet .btn.quiet { border-color: rgba(43, 43, 47, 0.35); }
+.out-sheet .out-hint:disabled { background: transparent; border-color: #d6d4dc; color: #b4b2ba; }
+.confirm-sheet h2 { margin: 4px 0 2px; font-family: var(--serif); font-size: 20px; }
+.confirm-row { display: flex; gap: 10px; margin-top: 14px; }
+.confirm-row .btn { flex: 1; }
+.btn.ad-btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.ad-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.08em; padding: 2px 5px; border-radius: 4px; background: #f3c04a; color: #3a2a00; text-shadow: none; }
+#app.out .board, #app.out .bank { opacity: 0.55; }
+.sim-ad { position: fixed; inset: 0; z-index: 200; background: #111; color: #fff; display: flex; flex-direction: column; justify-content: space-between;
+  padding: calc(16px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom)); font-family: var(--round, system-ui); }
+.sim-ad-tag { align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; background: #f3c04a; color: #3a2a00; padding: 3px 7px; border-radius: 4px; }
+.sim-ad-body { text-align: center; }
+.sim-ad-title { font-size: 28px; font-weight: 800; }
+.sim-ad-sub { margin-top: 6px; color: rgba(255, 255, 255, 0.6); font-size: 14px; }
+.sim-ad-foot { display: flex; align-items: center; justify-content: space-between; color: rgba(255, 255, 255, 0.7); font-size: 14px; }
+.sim-ad .btn { color: #fff; border-color: rgba(255, 255, 255, 0.6); }
+/* Five tools on narrow phones */
+@media (max-width: 360px) {
+  .actions { gap: 6px; }
+  .tool { font-size: 13px; padding: 0 2px; }
+  .tool .count { margin-left: 3px; font-size: 11px; }
+  .actions .btn.primary { flex: 1.45; font-size: 15px; }
+}
+.out-sheet .btn { margin-top: 8px; }
+.out-sheet .out-over { display: block; width: 100%; margin-top: 4px; height: 40px; }
+.out-sheet .out-over:disabled { color: #b4b2ba; }
+.out-sheet p { font-size: 14px; margin: 2px 0 4px; }
+.out-sheet .sheet-head { margin-bottom: 4px; }
+
+/* Build 14: tall phones fill the screen */
+.panel { align-items: center; }
+#app.roomy .actions { flex-wrap: wrap; row-gap: 10px; padding-bottom: 12px; }
+#app.roomy .tool { height: 46px; font-size: 15.5px; }
+#app.roomy .actions .btn.primary { flex: 1 0 100%; order: 9; height: 54px; border-radius: 14px; font-size: 19px; }
+.panel { flex-direction: column; }
+.panel .board { margin: auto 0; }
+.miss-row { height: 20px; flex: none; display: flex; justify-content: center; gap: 8px; line-height: 20px; }
+.miss-row[hidden] { display: none; }
+.miss-x { font-size: 16px; font-weight: 900; color: rgba(29, 31, 69, 0.22); transition: color 0.25s, transform 0.25s; }
+.miss-x.used { color: #e0533d; transform: scale(1.12); }
+.miss-x.last { color: #e8a33a; }
+.ad-wrap .btn { width: 100%; margin-top: 10px; }
+.ad-note { margin: 6px 0 0 !important; font-size: 12.5px !important; color: #c2412b; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+.panel.shake { animation: shake 0.45s ease-in-out; }
