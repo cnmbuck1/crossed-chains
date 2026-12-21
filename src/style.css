@@ -541,3 +541,5 @@ body { background: var(--night-bg); background-attachment: fixed; color: var(--o
 .miss-x.last { color: #e8a33a; }
 .ad-wrap .btn { width: 100%; margin-top: 10px; }
 .ad-note { margin: 6px 0 0 !important; font-size: 12.5px !important; color: #c2412b; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+.panel.shake { animation: shake 0.45s ease-in-out; }

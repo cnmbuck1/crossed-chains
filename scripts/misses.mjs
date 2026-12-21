@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 const [,, htmlPath, outDir, W = '320', H = '568'] = process.argv;
 const LEVELS = JSON.parse(execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', '-e',
-  "import('./src/puzzles.ts').then(({ PUZZLES }) => console.log(JSON.stringify(PUZZLES.map((p) => ({ id: p.id, solution: p.solution })))))"], { encoding: 'utf8' }));
+  "import('./src/puzzles.ts').then(({ PUZZLES }) => console.log(JSON.stringify(PUZZLES.map((p) => ({ id: p.id, solution: p.solution, bank: p.bank })))))"], { encoding: 'utf8' }));
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
@@ -35,6 +35,8 @@ async function openWith(placements, balance = 5) {
 }
 const slots = Object.keys(lvl.solution);
 const wrong = { ...lvl.solution, [slots[0]]: lvl.solution[slots[1]], [slots[1]]: lvl.solution[slots[0]] };
+/** Checking the same words again costs no miss, so to burn misses on one board, forget the tried combos (and reload). */
+const forget = async () => { await page.evaluate(([KEY, id]) => { const s = JSON.parse(localStorage.getItem(KEY)); s.boards[id].tried = []; localStorage.setItem(KEY, JSON.stringify(s)); }, [KEY, lvl.id]); await page.reload(); await page.waitForTimeout(300); };
 
 // ----- Fresh level shows its free miss; toolbar fits with Clear
 await openWith(wrong);
@@ -46,6 +48,22 @@ await shot('fresh');
 await click('.actions .btn.primary');
 ok((await misses()).includes('1 free miss'), `After one miss: "1 free miss" (${await misses()})`);
 ok(!(await visible('.out-sheet')), 'No Out of checks sheet after the first miss');
+
+// ----- The same guess again: "Already tried", board shakes, no miss charged
+await click('.actions .btn.primary');
+ok((await getSave()).boards[lvl.id].misses === 1 && /Already tried/.test(await text('.status')), `Repeat guess: "Already tried", still one miss (${await text('.status')})`);
+ok(await page.evaluate(() => document.querySelector('.panel').classList.contains('shake')), 'Repeat guess shakes the board');
+ok((await misses()).includes('1 free miss'), 'Repeat guess leaves the X\'s alone');
+await shot('already-tried');
+// Changing one word makes it a new guess.
+const decoy = LEVELS[LV].bank.find((w) => !Object.values(lvl.solution).includes(w));
+await click(`.bank .tile[data-word="${decoy}"]`);
+await click(`[data-slot="${slots[0]}"] .tile`);
+await click('.actions .btn.primary');
+ok((await getSave()).boards[lvl.id].misses === 2, 'A changed word is a new guess and costs a miss');
+await openWith(wrong);
+await click('.actions .btn.primary');
+await forget();
 await click('.actions .btn.primary');
 ok((await misses()).includes('Last check'), `After both free misses: "Last check" (${await misses()})`);
 ok((await text('.status')).includes('revisit'), 'Free miss still shows which links to revisit');
@@ -53,6 +71,7 @@ ok(!(await visible('.out-sheet')), 'No Out of checks sheet after the free miss')
 await shot('free-miss');
 
 // ----- Third wrong Check: out of checks, board locked, no marks for it
+await forget();
 await click('.actions .btn.primary');
 ok(await visible('.out-sheet'), 'Third miss opens Out of checks');
 ok((await text('.actions .btn.primary')) === 'Continue', 'Check becomes Continue');
@@ -74,6 +93,7 @@ ok(!(await visible('.out-sheet')) && (await misses()).includes('Last check'), 'A
 ok((await getSave()).boards[lvl.id].extra === 1, 'Ad granted an extra Check');
 
 // ----- Skipping the ad early earns nothing
+await forget();
 await click('.actions .btn.primary');
 ok(await visible('.out-sheet'), 'Missing again: out again');
 await page.evaluate(() => { history.replaceState(null, '', location.href.replace('adsec=0', 'adsec=5')); });
@@ -92,6 +112,7 @@ ok(!(await visible('.out-sheet')), 'Sheet closes after the hint');
 await shot('hint-continue');
 
 // ----- Start over → board cleared except hinted words, misses reset
+await forget();
 await click('.actions .btn.primary');
 ok(await visible('.out-sheet'), 'Missing again after the hint: out');
 await click('.out-sheet .out-over');
@@ -115,6 +136,7 @@ ok(await page.evaluate(() => document.querySelector('.actions .tool[aria-label="
 // ----- A right answer after the free misses still solves
 await openWith(wrong);
 await click('.actions .btn.primary');
+await forget();
 await click('.actions .btn.primary');
 await page.evaluate(([KEY, id, sol]) => { const s = JSON.parse(localStorage.getItem(KEY)); s.boards[id].placements = sol; localStorage.setItem(KEY, JSON.stringify(s)); }, [KEY, lvl.id, lvl.solution]);
 await page.reload(); await page.waitForTimeout(300);

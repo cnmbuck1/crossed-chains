@@ -23,6 +23,8 @@ interface BoardState {
   misses?: number;
   /** Extra Checks bought with an ad or a hint after running out. */
   extra?: number;
+  /** Wrong combinations already checked on this level. Checking one again costs no miss. */
+  tried?: string[];
 }
 interface Save {
   v: 1; level: number; boards: Record<string, BoardState>; solved: Record<string, boolean>; hints: HintWallet;
@@ -218,6 +220,18 @@ function check() {
   if (isOut(b)) { showOutSheet = true; render(); return; }
   const { results, solved } = evalBoard(p, b.placements);
   if (!isDaily() && !solved) {
+    // The same words in the same slots as a Check that already missed: say so, and don't charge a miss.
+    const key = slotIds(p).map((s) => `${s}=${b.placements[s] ?? ''}`).join('|');
+    if (b.tried?.includes(key)) {
+      b.feedback = results.map((r) => (r.status === 'empty' ? null : r.status));
+      persist();
+      selected = null; hintLink = null; focusLink = null; showRules = false;
+      hintMsg = '<span class="bad">Already tried.</span> <span class="soft">No miss charged.</span>';
+      shakeBoard();
+      render();
+      return;
+    }
+    b.tried = [...(b.tried ?? []), key];
     b.misses = (b.misses ?? 0) + 1;
     if (isOut(b)) {
       // The miss that runs out shows no marks: what to fix is what the ad, hint or restart pays for.
@@ -357,6 +371,13 @@ async function buyHints() {
   showHintShop = false;
   hintMsg = added ? `${added} hints added.` : '';
   render();
+}
+
+function shakeBoard() {
+  panel.classList.remove('shake');
+  void panel.offsetWidth; // restart the animation
+  panel.classList.add('shake');
+  setTimeout(() => panel.classList.remove('shake'), 500);
 }
 
 /** Out of Checks → watch an ad for one more Check. */
